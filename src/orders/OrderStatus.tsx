@@ -29,6 +29,10 @@ import s from './orders.module.css';
 const POLL_MS = 4000;
 /** Expired and cancelled orders are checked only now and then, for a late payment. */
 const DORMANT_POLL_MS = 60_000;
+/** Without an answer for this long, the page stops saying it updates by itself. */
+const LOST_AFTER_MS = 20_000;
+/** How far past its pick-up time an order may run before the page says so. */
+const OVERDUE_AFTER_MS = 5 * 60_000;
 
 /**
  * Ready is the moment the customer is waiting for, so it is the one status on cobalt; the kitchen
@@ -55,13 +59,37 @@ export function OrderStatusPage({initial}: {initial: PublicOrder}) {
   const trip = journey(order);
   const finished = trip.finished;
 
+  const [lost, setLost] = useState(false);
   useEffect(() => {
     if (finished) return;
-    const timer = window.setInterval(() => {
-      // A poll sent before I'm here can land after it; what the customer has said stays said.
-      getOrder({data: {id: order.id}}).then((next) => next && setOrder((was) => ({...next, arrivedAt: next.arrivedAt ?? was.arrivedAt})));
-    }, isDormant(order.status) ? DORMANT_POLL_MS : POLL_MS);
-    return () => window.clearInterval(timer);
+    let heardAt = Date.now();
+    const ask = () => {
+      // A page nobody is looking at asks nothing; it asks the moment it is looked at again.
+      if (document.visibilityState !== 'visible') return;
+      getOrder({data: {id: order.id}}).then(
+        (next) => {
+          heardAt = Date.now();
+          setLost(false);
+          // A poll sent before I'm here can land after it; what the customer has said stays said.
+          if (next) setOrder((was) => ({...next, arrivedAt: next.arrivedAt ?? was.arrivedAt}));
+        },
+        () => setLost(Date.now() - heardAt >= LOST_AFTER_MS),
+      );
+    };
+    const onReturn = () => {
+      if (document.visibilityState !== 'visible') return;
+      // The time away was the page's own silence, not a lost connection.
+      heardAt = Date.now();
+      ask();
+    };
+    const timer = window.setInterval(ask, isDormant(order.status) ? DORMANT_POLL_MS : POLL_MS);
+    document.addEventListener('visibilitychange', onReturn);
+    window.addEventListener('online', ask);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onReturn);
+      window.removeEventListener('online', ask);
+    };
   }, [order.id, order.status, finished]);
 
   const reached = trip.reached;
@@ -91,6 +119,9 @@ export function OrderStatusPage({initial}: {initial: PublicOrder}) {
 
   const ground = order.delivery ? deliveryGround(order.status, reached) : GROUND[order.status];
   const delivery = order.delivery;
+  // Past its time and not marked ready: the page says so, rather than "Being prepared" to someone standing at the counter.
+  const now = useNow();
+  const overdue = !delivery && now !== null && (order.status === 'paid' || order.status === 'accepted') && now.getTime() - Date.parse(order.pickupAt) > OVERDUE_AFTER_MS;
   const retry = isDormant(order.status);
 
   return (
@@ -103,10 +134,18 @@ export function OrderStatusPage({initial}: {initial: PublicOrder}) {
           </Stack>
           <Stack gap="xs">
             <Type role="head" as="h1" aria-live="polite">{copy.title}</Type>
-            <Type role="body" as="p">{copy.line}</Type>
+            <Type role="body" as="p">
+              {overdue ? (
+                <>
+                  Your pick-up time has passed and the kitchen hasn’t marked it ready yet. Ask at the counter, or call <Link href={storefront.phone.href}>{storefront.phone.display}</Link>.
+                </>
+              ) : (
+                copy.line
+              )}
+            </Type>
             {inKitchen && !finished ? (
-              <span className={s.live}>
-                <Type role="caption" ink="secondary">Updates by itself</Type>
+              <span className={s.live} data-lost={lost ? '' : undefined} role="status">
+                <Type role="caption" ink="secondary">{lost ? 'Not updating: no connection. It carries on by itself once you’re back online.' : 'Updates by itself'}</Type>
               </span>
             ) : null}
           </Stack>

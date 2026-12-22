@@ -19,13 +19,14 @@ Order cakes, pastries, coffee and meals online, pay by FPX, DuitNow, e-wallet or
 
 | For customers | For the shop |
 | --- | --- |
-| Menu built for a phone: best sellers first, a category rail, one-tap + on every photo, a sheet for each dish, the next step always at the foot of the screen | Kitchen screen at `/staff` behind a PIN: new orders ring, one tap moves each along |
+| Menu built for a phone: best sellers first, a category rail, one-tap + on every photo, a sheet for each dish, the next step always at the foot of the screen | Kitchen screen at `/staff` behind a PIN: new orders ring until accepted, one tap moves each along, later days stand apart from today, and what today still needs is added up |
+| A page for every dish, to share or to find on a search engine, with its photo and price in the link's preview | The kitchen screen says and sounds when it loses its connection, and keeps the tablet awake |
 | A bag pinned to the foot of the screen that survives closing the tab | Pause online ordering for today, or until resumed |
-| Open now and the soonest pick-up shown on the menu and the bag bar, before checkout | Mark dishes sold out until tomorrow |
+| Open now and the soonest pick-up shown on the menu and the bag bar, before checkout | Mark dishes sold out until tomorrow, close a day ahead of time, or ask for 15 to 60 more minutes while the kitchen is busy |
 | Checkout on one page with Pay pinned: pick-up time inside opening hours, details and way to pay remembered, one optional row of add-ons | A customer who taps I'm here goes to the top of the board, in pink, with a ring |
 | Payment through [CHIP](https://www.chip-in.asia) (FPX, DuitNow QR, Touch 'n Go, GrabPay, cards) | Paid orders recorded as sales in StoreHub, cancelled on refund, with each order's StoreHub state on the kitchen screen |
-| An order page that follows the order to Ready, with I'm here near pick-up time; the last order one tap from every page, to track or to order again | An RM 1 staff test order to try real payments end to end |
-| A receipt by email once paid, and a second email once the order is ready, linking back to I'm here | Failure alerts by email |
+| An order page that follows the order to Ready, with I'm here near pick-up time; the last order one tap from every page, to track or to order again | Find any paid order by code, name or phone; an RM 1 staff test order to try real payments end to end |
+| A receipt by email once paid, and a second email once the order is ready, linking back to I'm here | Alerts by email: failures, and a paid order nobody has accepted in 10 minutes |
 | Delivery still through Beep | |
 
 ## How it works
@@ -85,7 +86,7 @@ With `PAYMENTS=fake`, checkout opens a built-in test payment page and no money m
 
 ```
 src/
-  routes/        pages and the payment callback (/, /menu, /checkout, /order/$id, /staff, /api/payments/callback)
+  routes/        pages and the payment callback (/, /menu, /menu/$dish, /checkout, /order/$id, /staff, /api/payments/callback)
   orders/        bag, checkout, order page, kitchen screen, order model, availability, D1 queries
   payments/      the payment seam: CHIP, and a fake provider for local work
   pos/           StoreHub sales sync
@@ -123,6 +124,7 @@ The production state, what has and has not been tried live, and what is waiting 
 - Payment callbacks are accepted only with a valid CHIP signature, and the purchase is confirmed with CHIP before an order moves.
 - The browser never sets a price.
 - Staff sessions are HMAC-signed cookies (HttpOnly, Secure, SameSite=Strict) tied to the current PIN. PIN guessing is rate-limited per address and across all addresses.
+- Placing orders and pricing deliveries are rate-limited per connection. Every page is sent with headers that stop other sites framing it or reading its address.
 - Only signed-in staff can order the RM 1 test item, and only real CHIP payments are ever sent to StoreHub.
 
 Found a vulnerability? Report it privately, as [SECURITY.md](SECURITY.md) describes, not in a public issue.

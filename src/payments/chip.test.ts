@@ -60,6 +60,18 @@ describe('CHIP callbacks', () => {
   });
 });
 
+describe('CHIP public key', () => {
+  it('is asked for again after CHIP failed to give it', async () => {
+    const body = JSON.stringify({id: 'pur_1', event_type: 'purchase.paid'});
+    const headers = new Headers({'X-Signature': await sign(body)});
+    const provider = chip();
+    vi.stubGlobal('fetch', async () => new Response('', {status: 502}));
+    await expect(provider.confirm(body, headers)).rejects.toThrow();
+    stubChip('paid');
+    expect(await provider.confirm(body, headers)).toMatchObject({state: 'paid'});
+  });
+});
+
 describe('CHIP checkout', () => {
   it('sends prices in sen and opens the chosen method directly', async () => {
     const requests = stubChip('created');

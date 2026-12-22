@@ -154,6 +154,7 @@
 .itemLine { display: flex; justify-content: space-between; gap: var(--cjt-space-sm); padding-block: var(--cjt-space-xs); border-bottom: 1px solid var(--cjt-color-rule); }
 .live { display: inline-flex; align-items: center; gap: var(--cjt-space-xs); }
 .live::before { content: ''; width: var(--cjt-space-xs); height: var(--cjt-space-xs); border-radius: var(--radius-full, 999px); background: var(--cjt-color-pink); animation: pulse 1.6s ease-in-out infinite; }
+.live[data-lost]::before { background: var(--cjt-color-ink); animation: none; }
 @keyframes pulse { 50% { opacity: 0.25; } }
 @media (prefers-reduced-motion: reduce) { .live::before { animation: none; } }
 @media (max-width: 1199px) {

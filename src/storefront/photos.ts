@@ -6,8 +6,8 @@
 const originals = import.meta.glob<string>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', {eager: true, import: 'default', query: '?url'});
 const sized = import.meta.glob<string>('../assets/photos/sized/*.webp', {eager: true, import: 'default', query: '?url'});
 
-/** A photo as an img takes it: the largest as `src`, every width in `srcSet`. */
-export type Photo = {src: string; srcSet?: string};
+/** A photo as an img takes it: the largest as `src`, every width in `srcSet`. `original` is the file as the shop gave it, for apps that preview a link and may not read WebP. */
+export type Photo = {src: string; srcSet?: string; original: string};
 
 const fileName = (path: string) => path.slice(path.lastIndexOf('/') + 1);
 
@@ -25,7 +25,7 @@ const byId = new Map(
     const id = file.slice(0, file.lastIndexOf('.')).toLowerCase();
     const widths = widthsById.get(id) ?? [];
     // A photo dropped in and not yet sized still shows, at its original size.
-    const photo: Photo = widths.length === 0 ? {src: original} : {src: widths[widths.length - 1].url, srcSet: widths.map(({width, url}) => `${url} ${width}w`).join(', ')};
+    const photo: Photo = widths.length === 0 ? {src: original, original} : {original, src: widths[widths.length - 1].url, srcSet: widths.map(({width, url}) => `${url} ${width}w`).join(', ')};
     return [id, photo] as const;
   }),
 );

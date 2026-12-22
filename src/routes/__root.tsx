@@ -12,7 +12,7 @@ import {Type} from '../system/Type';
 import {Sections} from '../storefront/sections';
 import {StoreLink} from '../storefront/link';
 import {refreshAvailability} from '../orders/availability-store';
-import {getDelivers} from '../orders/functions';
+import {getSite} from '../orders/functions';
 import {color} from '../system/tokens';
 import {storefront} from '../site/content';
 import {MANIFEST_PATH} from '../storefront/manifest';
@@ -36,8 +36,8 @@ export const Route = createRootRoute({
       {rel: 'manifest', href: MANIFEST_PATH},
     ],
   }),
-  // Whether the site delivers is fixed per deploy: asked once, on the server for the first page.
-  loader: () => getDelivers(),
+  // Fixed per deploy, so asked once, on the server for the first page.
+  loader: () => getSite(),
   staleTime: Infinity,
   shellComponent: Shell,
   notFoundComponent: NotFound,

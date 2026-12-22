@@ -256,11 +256,19 @@ export function Applications() {
   ));
 }
 
+const shareCard = (
+  <Stack justify="center" align="center">
+    <Logo width={360} />
+  </Stack>
+);
+
 /** A file `pnpm export` writes: drawn at posted / scale, photographed at scale. */
 type Png = Look & {id: string; posted: readonly [number, number]; scale: number};
 
 const pngs: readonly Png[] = [
   ...pieces.flatMap((piece) => (piece.format.medium === 'screen' ? [{...piece, posted: piece.format.posted, scale: postedScale}] : [])),
+  // What a link to the shop shows in WhatsApp and the like; public/share-card.png is this file (src/storefront/seo.ts).
+  {id: 'share-card', posted: [1200, 630], scale: 2, ground: 'cream-400', padding: 'none', art: shareCard},
   {id: 'receipt-header', posted: [576, 360], scale: thermalScale, ground: 'paper', padding: 'xs', art: receiptHeader},
 ];
 

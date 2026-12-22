@@ -34,6 +34,11 @@ export default defineConfig(({mode}) => ({
       // The browser's Google Maps key: public by design, restricted in Google Cloud to the shop's
       // domains. Empty: checkout finds addresses from the stand-in list, which only DELIVERY=fake uses.
       GOOGLE_MAPS_KEY: bindings.text(''),
+      // Per connection and per Cloudflare location (src/ops/throttle.server.ts): each order opens a
+      // purchase at CHIP and each quote asks Lalamove, so a script cannot run either up. Generous,
+      // because a phone network puts many customers behind one address.
+      ORDER_LIMIT: bindings.rateLimit({namespace: '40417001', simple: {limit: 20, period: 60}}),
+      QUOTE_LIMIT: bindings.rateLimit({namespace: '40417002', simple: {limit: 30, period: 60}}),
     },
     // The shop's own address. www. and workers.dev move pages to SITE_URL (src/lib/canonical.ts);
     // workers.dev stays on so old links still arrive and callbacks for orders placed there land.

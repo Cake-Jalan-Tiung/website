@@ -16,8 +16,11 @@ import { Route as ExportRouteImport } from './routes/export'
 import { Route as ManifestDotwebmanifestRouteImport } from './routes/manifest[.]webmanifest'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as OfflineRouteImport } from './routes/offline'
+import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
+import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as StaffRouteImport } from './routes/staff'
 import { Route as StressRouteImport } from './routes/stress'
+import { Route as MenuDishRouteImport } from './routes/menu_.$dish'
 import { Route as OrderIdRouteImport } from './routes/order/$id'
 import { Route as ApiDeliveryCallbackRouteImport } from './routes/api/delivery/callback'
 import { Route as ApiPaymentsCallbackRouteImport } from './routes/api/payments/callback'
@@ -59,6 +62,16 @@ const OfflineRoute = OfflineRouteImport.update({
   path: '/offline',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RobotsDottxtRoute = RobotsDottxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StaffRoute = StaffRouteImport.update({
   id: '/staff',
   path: '/staff',
@@ -67,6 +80,11 @@ const StaffRoute = StaffRouteImport.update({
 const StressRoute = StressRouteImport.update({
   id: '/stress',
   path: '/stress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenuDishRoute = MenuDishRouteImport.update({
+  id: '/menu_/$dish',
+  path: '/menu/$dish',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OrderIdRoute = OrderIdRouteImport.update({
@@ -103,8 +121,11 @@ export interface FileRoutesByFullPath {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/menu': typeof MenuRoute
   '/offline': typeof OfflineRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRoute
   '/stress': typeof StressRoute
+  '/menu/$dish': typeof MenuDishRoute
   '/order/$id': typeof OrderIdRoute
   '/api/delivery/callback': typeof ApiDeliveryCallbackRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
@@ -119,8 +140,11 @@ export interface FileRoutesByTo {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/menu': typeof MenuRoute
   '/offline': typeof OfflineRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRoute
   '/stress': typeof StressRoute
+  '/menu/$dish': typeof MenuDishRoute
   '/order/$id': typeof OrderIdRoute
   '/api/delivery/callback': typeof ApiDeliveryCallbackRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
@@ -136,8 +160,11 @@ export interface FileRoutesById {
   '/manifest.webmanifest': typeof ManifestDotwebmanifestRoute
   '/menu': typeof MenuRoute
   '/offline': typeof OfflineRoute
+  '/robots.txt': typeof RobotsDottxtRoute
+  '/sitemap.xml': typeof SitemapDotxmlRoute
   '/staff': typeof StaffRoute
   '/stress': typeof StressRoute
+  '/menu_/$dish': typeof MenuDishRoute
   '/order/$id': typeof OrderIdRoute
   '/api/delivery/callback': typeof ApiDeliveryCallbackRoute
   '/api/payments/callback': typeof ApiPaymentsCallbackRoute
@@ -154,8 +181,11 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/menu'
     | '/offline'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/staff'
     | '/stress'
+    | '/menu/$dish'
     | '/order/$id'
     | '/api/delivery/callback'
     | '/api/payments/callback'
@@ -170,8 +200,11 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/menu'
     | '/offline'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/staff'
     | '/stress'
+    | '/menu/$dish'
     | '/order/$id'
     | '/api/delivery/callback'
     | '/api/payments/callback'
@@ -186,8 +219,11 @@ export interface FileRouteTypes {
     | '/manifest.webmanifest'
     | '/menu'
     | '/offline'
+    | '/robots.txt'
+    | '/sitemap.xml'
     | '/staff'
     | '/stress'
+    | '/menu_/$dish'
     | '/order/$id'
     | '/api/delivery/callback'
     | '/api/payments/callback'
@@ -203,8 +239,11 @@ export interface RootRouteChildren {
   ManifestDotwebmanifestRoute: typeof ManifestDotwebmanifestRoute
   MenuRoute: typeof MenuRoute
   OfflineRoute: typeof OfflineRoute
+  RobotsDottxtRoute: typeof RobotsDottxtRoute
+  SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   StaffRoute: typeof StaffRoute
   StressRoute: typeof StressRoute
+  MenuDishRoute: typeof MenuDishRoute
   OrderIdRoute: typeof OrderIdRoute
   ApiDeliveryCallbackRoute: typeof ApiDeliveryCallbackRoute
   ApiPaymentsCallbackRoute: typeof ApiPaymentsCallbackRoute
@@ -263,6 +302,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OfflineRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsDottxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapDotxmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/staff': {
       id: '/staff'
       path: '/staff'
@@ -275,6 +328,13 @@ declare module '@tanstack/react-router' {
       path: '/stress'
       fullPath: '/stress'
       preLoaderRoute: typeof StressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menu_/$dish': {
+      id: '/menu_/$dish'
+      path: '/menu/$dish'
+      fullPath: '/menu/$dish'
+      preLoaderRoute: typeof MenuDishRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/order/$id': {
@@ -323,8 +383,11 @@ const rootRouteChildren: RootRouteChildren = {
   ManifestDotwebmanifestRoute: ManifestDotwebmanifestRoute,
   MenuRoute: MenuRoute,
   OfflineRoute: OfflineRoute,
+  RobotsDottxtRoute: RobotsDottxtRoute,
+  SitemapDotxmlRoute: SitemapDotxmlRoute,
   StaffRoute: StaffRoute,
   StressRoute: StressRoute,
+  MenuDishRoute: MenuDishRoute,
   OrderIdRoute: OrderIdRoute,
   ApiDeliveryCallbackRoute: ApiDeliveryCallbackRoute,
   ApiPaymentsCallbackRoute: ApiPaymentsCallbackRoute,

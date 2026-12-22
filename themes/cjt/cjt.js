@@ -702,10 +702,28 @@ export const cjtTheme = {
     },
     "text-input": {
       "base": {
+        "--spacing-0": "0rem",
+        "--spacing-0-5": "0.141rem",
+        "--spacing-1": "0.281rem",
+        "--spacing-1-5": "0.422rem",
+        "--spacing-2": "0.563rem",
+        "--spacing-3": "0.844rem",
+        "--spacing-4": "1.125rem",
+        "--spacing-5": "1.406rem",
+        "--spacing-6": "1.688rem",
+        "--spacing-7": "1.969rem",
+        "--spacing-8": "2.25rem",
+        "--spacing-9": "2.531rem",
+        "--spacing-10": "2.813rem",
+        "--spacing-11": "3.094rem",
+        "--spacing-12": "3.375rem",
+        "--size-element-lg": "53px",
         "@light": {
           "--color-border-emphasized": "#111111",
           "--color-accent-muted": "#031CFE"
-        }
+        },
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
       }
     },
     "text-area": {
@@ -713,7 +731,69 @@ export const cjtTheme = {
         "@light": {
           "--color-border-emphasized": "#111111",
           "--color-accent-muted": "#031CFE"
-        }
+        },
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "number-input": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "date-input": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "time-input": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "date-time-input": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "date-range-input": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "selector": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "multi-selector": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "complex-selector": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "typeahead": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
+      }
+    },
+    "tokenizer": {
+      "base": {
+        "--size-element-md": "48px",
+        "--size-element-sm": "44px"
       }
     }
   },

@@ -1,10 +1,11 @@
-// CHIP Collect (https://docs.chip-in.asia). Written from the API docs; not yet run against
-// CHIP's test mode, which needs the shop's test secret key and brand id.
+// CHIP Collect (https://docs.chip-in.asia). Live since 23 November 2026 (docs/checkout-plan.md).
 import {fromBase64} from '../lib/base64';
 import {isRecord} from '../lib/guards';
 import type {MethodKind, PaymentMethod, PaymentProvider, PaymentState} from './provider';
 
 const API = 'https://gate.chip-in.asia/api/v1';
+/** A call CHIP has not answered by now has failed: the customer reads so and can try again, instead of watching Pay turn. */
+const TIMEOUT_MS = 15_000;
 
 const KINDS: Record<string, MethodKind> = {
   fpx: 'fpx',
@@ -51,6 +52,7 @@ export function chipProvider({secretKey, brandId}: {secretKey: string; brandId: 
 
   async function call(path: string, init?: RequestInit): Promise<unknown> {
     const response = await fetch(`${API}${path}`, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
       ...init,
       headers: {Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json', ...init?.headers},
     });
@@ -61,11 +63,17 @@ export function chipProvider({secretKey, brandId}: {secretKey: string; brandId: 
 
   const methodsCache = new Map<number, {at: number; methods: Promise<PaymentMethod[]>}>();
   let publicKey: Promise<CryptoKey> | undefined;
-  const callbackKey = () =>
-    (publicKey ??= call('/public_key/').then((pem) => {
+  const callbackKey = () => {
+    if (publicKey) return publicKey;
+    const asked = call('/public_key/').then((pem) => {
       if (typeof pem !== 'string') throw new Error('CHIP public key is not a string');
       return crypto.subtle.importKey('spki', pemToDer(pem), {name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256'}, false, ['verify']);
-    }));
+    });
+    publicKey = asked;
+    // A failed answer is not kept, or this isolate would refuse every callback after one bad moment at CHIP.
+    asked.catch(() => (publicKey = undefined));
+    return asked;
+  };
 
   const state = async (purchaseId: string): Promise<PaymentState> => {
     const purchase = parsePurchase(await call(`/purchases/${encodeURIComponent(purchaseId)}/`));
@@ -84,6 +92,8 @@ export function chipProvider({secretKey, brandId}: {secretKey: string; brandId: 
           .map((id): PaymentMethod => ({id, kind: KINDS[id] ?? 'other', name: typeof names[id] === 'string' ? names[id] : id}));
       });
       methods.catch(() => methodsCache.delete(amountSen));
+      // Every bag total is its own entry, so the stale ones go as new ones come.
+      for (const [amount, {at}] of methodsCache) if (Date.now() - at >= METHODS_TTL_MS) methodsCache.delete(amount);
       methodsCache.set(amountSen, {at: Date.now(), methods});
       return methods;
     },

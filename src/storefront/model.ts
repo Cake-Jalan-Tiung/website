@@ -40,6 +40,8 @@ export type Storefront = {
   /** The registered company behind the shop, for receipts; omit to print none. */
   legalName?: string;
   address: readonly string[];
+  /** The same address in the parts a search engine reads. */
+  postal: {streetAddress: string; addressLocality: string; addressRegion: string; postalCode: string; addressCountry: string};
   phone: {display: string; href: string};
   week: Week;
   /** The week in one line, for the menu and the footer. */
@@ -73,6 +75,12 @@ export type Storefront = {
   timeZone: string;
   pickup: Pickup;
 };
+
+/** A dish's own page: what is shared, and what a search engine finds. */
+export const dishPath = (dish: Pick<Dish, 'id'>) => `/menu/${dish.id}`;
+
+/** The category a dish is sold under. */
+export const categoryOf = (store: Storefront, dishId: string) => store.categories.find((category) => category.dishes.some((dish) => dish.id === dishId));
 
 export const allDishes = (store: Storefront) => store.categories.flatMap((category) => category.dishes);
 

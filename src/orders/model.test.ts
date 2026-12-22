@@ -62,7 +62,7 @@ describe('pickupSlots', () => {
 
   it('keeps breakfast inside its window', () => {
     const window = servingWindow(storefront, [{dishId: 'classic-big-breakfast', quantity: 1}]);
-    const times = pickupSlots(storefront, wednesdayEvening, window?.span).map((slot) => slot.time);
+    const times = pickupSlots(storefront, wednesdayEvening, {window: window?.span}).map((slot) => slot.time);
     expect(window?.categories).toEqual(['Breakfast']);
     expect(times[0]).toBe('8:30am');
     expect(times.at(-1)).toBe('11:45am');
@@ -72,6 +72,26 @@ describe('pickupSlots', () => {
     const [first] = pickupSlots(storefront, wednesdayEvening);
     expect(isOpenSlot(storefront, wednesdayEvening, first.at)).toBe(true);
     expect(isOpenSlot(storefront, wednesdayEvening, '2026-11-26T03:00:00.000Z')).toBe(false);
+  });
+});
+
+describe('pick-up times on a busy or a closed day', () => {
+  // 2:05pm on Wednesday 25 November in Shah Alam.
+  const afternoon = new Date('2026-11-25T06:05:00Z');
+
+  it('starts later while the kitchen is busy', () => {
+    expect(pickupSlots(storefront, afternoon)[0].time).toBe('2:30pm');
+    expect(pickupSlots(storefront, afternoon, {busyMinutes: 30})[0].time).toBe('3pm');
+  });
+
+  it('offers nothing on a day staff have closed, and refuses a time already chosen on it', () => {
+    const [first] = pickupSlots(storefront, afternoon);
+    expect(pickupSlots(storefront, afternoon, {closedDays: ['2026-11-25']}).map((slot) => slot.date)).not.toContain('2026-11-25');
+    expect(isOpenSlot(storefront, afternoon, first.at, {closedDays: ['2026-11-25']})).toBe(false);
+  });
+
+  it('says closed on a closed day and names the next one open', () => {
+    expect(pickupPromise(storefront, afternoon, {closedDays: ['2026-11-25']})).toEqual({isOpen: false, soonest: 'Pick-up Fri 27 Nov from 8am'});
   });
 });
 
@@ -93,7 +113,7 @@ describe('pickupPromise', () => {
 
   it('follows a bag that can only be collected in the morning', () => {
     const window = servingWindow(storefront, [{dishId: 'classic-big-breakfast', quantity: 1}]);
-    expect(pickupPromise(storefront, new Date('2026-11-25T06:05:00Z'), window?.span)?.soonest).toBe('Pick-up Fri 27 Nov from 8:30am');
+    expect(pickupPromise(storefront, new Date('2026-11-25T06:05:00Z'), {window: window?.span})?.soonest).toBe('Pick-up Fri 27 Nov from 8:30am');
   });
 });
 

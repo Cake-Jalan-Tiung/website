@@ -239,6 +239,25 @@
       "source": "token",
       "on": "banner",
       "mode": "light"
+    },
+    {
+      "thing": "spacing",
+      "value": "roomy",
+      "source": "dial",
+      "on": "text-input",
+      "only": true
+    },
+    {
+      "thing": "--size-element-md",
+      "value": "48px",
+      "source": "token",
+      "on": "inputs"
+    },
+    {
+      "thing": "--size-element-sm",
+      "value": "44px",
+      "source": "token",
+      "on": "inputs"
     }
   ],
   "lifted": [],
