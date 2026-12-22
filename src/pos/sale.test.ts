@@ -72,8 +72,25 @@ describe('StoreHub products', () => {
     expect(Object.keys(storehub.products).sort()).toEqual(menu);
   });
 
-  it('maps no two dishes to one product', () => {
-    const ids = Object.values(storehub.products);
+  it('maps no two dishes to one product, but for the hot milk coffees StoreHub sells as one', () => {
+    const {cappuccino, 'flat-white': flatWhite, ...rest} = storehub.products;
+    expect([cappuccino, flatWhite]).toEqual([rest.latte, rest.latte]);
+    const ids = Object.values(rest);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('sends dishes that share a product as one line', () => {
+    const transaction = storehubTransaction(
+      {
+        ...sale,
+        totalSen: 3 * 1250,
+        items: [
+          {dishId: 'latte', name: 'Latte', unitSen: 1250, quantity: 1},
+          {dishId: 'flat-white', name: 'Flat White', unitSen: 1250, quantity: 2},
+        ],
+      },
+      shop,
+    );
+    expect(transaction.items).toEqual([{productId: storehub.products.latte, quantity: 3, unitPrice: 12.5, subTotal: 37.5, total: 37.5, tax: 0, discount: 0}]);
   });
 });

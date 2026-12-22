@@ -11,9 +11,9 @@ import s from './storefront.module.css';
 
 export function usePickupPromise(store: Storefront, lines?: readonly CartLine[]) {
   const now = useNow();
-  const {ordersPaused} = useAvailability();
+  const {ordersPaused, busyMinutes, closedDays} = useAvailability();
   if (!now || ordersPaused) return null;
-  return pickupPromise(store, now, lines ? servingWindow(store, lines)?.span : undefined);
+  return pickupPromise(store, now, {window: lines ? servingWindow(store, lines)?.span : undefined, busyMinutes, closedDays});
 }
 
 /** Said wherever an order would start while staff have paused online orders. */
@@ -23,8 +23,8 @@ export const PAUSED = 'Online orders are paused. You can still order at the coun
 export const promiseLine = (promise: NonNullable<ReturnType<typeof usePickupPromise>>) => `${promise.isOpen ? 'Open now' : 'Closed now'} · ${promise.soonest}`;
 
 /** One line, "Open now · Pick-up today from 2:30pm", or why online orders are paused. It holds its line while the page wakes, so nothing below it moves. */
-export function PickupPromise({store}: {store: Storefront}) {
-  const promise = usePickupPromise(store);
+export function PickupPromise({store, lines}: {store: Storefront; lines?: readonly CartLine[]}) {
+  const promise = usePickupPromise(store, lines);
   const {ordersPaused} = useAvailability();
   if (ordersPaused) {
     return (

@@ -5,3 +5,20 @@
 .medium { font-weight: var(--cjt-weight-medium); }
 /* An address or a rider note runs to 200 characters in a column a third of the screen wide. */
 .wraps { overflow-wrap: anywhere; }
+
+/* The kitchen works this screen with wet or gloved hands on a tablet: every control in it is a full
+   touch target. Astryx's controls take their height from these two sizes. */
+.board { --size-element-md: calc(var(--cjt-space-lg) + var(--cjt-space-xs)); --size-element-lg: calc(var(--cjt-space-xl) - var(--cjt-space-xs)); }
+
+/* What today still needs, on one cream strip over the columns. */
+.toMake { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--cjt-space-xs) var(--cjt-space-md); padding: var(--cjt-space-sm) var(--cjt-space-md); background: var(--cjt-color-cream-100); }
+.toMakeList { display: flex; flex-wrap: wrap; gap: var(--cjt-space-xs) var(--cjt-space-md); margin: 0; padding: 0; list-style: none; }
+
+/* Tickets for a later day stand under their day, over an ink rule, apart from today's. */
+.day { padding-top: var(--cjt-space-xs); margin-top: var(--cjt-space-sm); border-top: 1px solid var(--cjt-color-ink); }
+
+.days, .foundList { margin: 0; padding: 0; list-style: none; }
+.dayRow { display: flex; align-items: center; justify-content: space-between; gap: var(--cjt-space-sm); border-bottom: 1px solid var(--cjt-color-rule); }
+.found { display: flex; flex-direction: column; gap: calc(var(--cjt-space-xs) / 2); padding-block: var(--cjt-space-sm); border-top: 1px solid var(--cjt-color-rule); }
+.find { display: flex; align-items: flex-end; gap: var(--cjt-space-sm); max-width: var(--cjt-measure); }
+.find > :first-child { flex: 1 1 auto; min-width: 0; }

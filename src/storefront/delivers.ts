@@ -2,4 +2,4 @@
 // the site instead of pointing at the delivery platform, from the first paint.
 import {useLoaderData} from '@tanstack/react-router';
 
-export const useDelivers = (): boolean => useLoaderData({from: '__root__'});
+export const useDelivers = (): boolean => useLoaderData({from: '__root__', select: (site) => site.delivers});

@@ -72,6 +72,7 @@ export const storefront: Storefront = {
   // The registered company, as the owner gave it on 24 November 2026. No registration number yet.
   legalName: 'CJT Bakery Sdn. Bhd.',
   address: address.lines,
+  postal: {streetAddress: '9, Jln Sukun 4/7, Seksyen 4', addressLocality: 'Shah Alam', addressRegion: 'Selangor', postalCode: '40000', addressCountry: 'MY'},
   phone: {display: '012-878 7258', href: 'tel:+60128787258'},
   week: [
     {day: 'Monday', open: ['08:00', '18:00']},
@@ -122,7 +123,10 @@ export const storefront: Storefront = {
         {id: 'bakers-spanish-latte', name: 'Baker’s Spanish Latte', price: 17, description: 'Delicious sweet cream on top, double shot of espresso, milk & sprinkling of cocoa'},
         {id: 'iced-caramel-latte', name: 'Iced Caramel Latte', price: 14.5},
         {id: 'iced-cafe-latte', name: 'Iced Cafe Latte', price: 14},
-        {id: 'latte', name: 'Latte / Cappuccino / Flat White', price: 12.5, description: 'Double shot of espresso and topped with steamed milk. Beans currently using: Blend of Tanzania + Brazil', drawing: {engine: 'edible', ground: 'cream-100', mark: Coffee}},
+        // One row on Beep, "Latte / Cappuccino / Flat White": three dishes here, so the kitchen is told which.
+        {id: 'latte', name: 'Latte', price: 12.5, description: 'Double shot of espresso and topped with steamed milk. Beans currently using: Blend of Tanzania + Brazil', drawing: {engine: 'edible', ground: 'cream-100', mark: Coffee}},
+        {id: 'cappuccino', name: 'Cappuccino', price: 12.5, description: 'Double shot of espresso and topped with steamed milk. Beans currently using: Blend of Tanzania + Brazil', drawing: {engine: 'edible', ground: 'cream-100', mark: Coffee}},
+        {id: 'flat-white', name: 'Flat White', price: 12.5, description: 'Double shot of espresso and topped with steamed milk. Beans currently using: Blend of Tanzania + Brazil', drawing: {engine: 'edible', ground: 'cream-100', mark: Coffee}},
         {id: 'iced-long-black', name: 'Iced Long Black', price: 12},
         {id: 'long-black', name: 'Long Black', price: 11, description: 'Double shot of espresso and hot water for a relaxing coffee to enjoy. Beans currently using: Blend of Tanania & Brazil.', drawing: {engine: 'edible', ground: 'cream-100', mark: Coffee}},
       ],

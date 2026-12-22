@@ -760,6 +760,27 @@
   }
   }
 
+  .astryx-text-input {
+    --spacing-0: 0rem;
+    --spacing-0-5: 0.141rem;
+    --spacing-1: 0.281rem;
+    --spacing-1-5: 0.422rem;
+    --spacing-2: 0.563rem;
+    --spacing-3: 0.844rem;
+    --spacing-4: 1.125rem;
+    --spacing-5: 1.406rem;
+    --spacing-6: 1.688rem;
+    --spacing-7: 1.969rem;
+    --spacing-8: 2.25rem;
+    --spacing-9: 2.531rem;
+    --spacing-10: 2.813rem;
+    --spacing-11: 3.094rem;
+    --spacing-12: 3.375rem;
+    --size-element-lg: 53px;
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
   :is(.astryx-text-input):where(:scope[data-theme="light"] *):where(:not(:scope [data-astryx-media] *)) {
     --color-border-emphasized: #111111;
     --color-accent-muted: #031CFE;
@@ -801,6 +822,11 @@
   }
   }
 
+  .astryx-text-area {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
   :is(.astryx-text-area):where(:scope[data-theme="light"] *):where(:not(:scope [data-astryx-media] *)) {
     --color-border-emphasized: #111111;
     --color-accent-muted: #031CFE;
@@ -840,6 +866,56 @@
     --color-border-emphasized: #111111;
     --color-accent-muted: #031CFE;
   }
+  }
+
+  .astryx-number-input {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-date-input {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-time-input {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-date-time-input {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-date-range-input {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-selector {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-multi-selector {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-complex-selector {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-typeahead {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
+  }
+
+  .astryx-tokenizer {
+    --size-element-md: 48px;
+    --size-element-sm: 44px;
   }
 
   .astryx-text[data-color="primary"] { color: var(--color-text-primary); }

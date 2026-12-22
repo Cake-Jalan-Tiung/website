@@ -1,7 +1,7 @@
 // The Worker's cron trigger, every 5 minutes: settle orders still waiting for payment, catch
-// refunds made in the provider's dashboard, book and follow riders, send order emails still owed, then keep the POS in
-// step. Each step runs even when the one before it failed.
-import {ordersRepo} from '../orders/repo.server';
+// refunds made in the provider's dashboard, book and follow riders, send order emails still owed, warn
+// about orders nobody has accepted, then keep the POS in step. Each step runs even when the one before it failed.
+import {closuresRepo, ordersRepo} from '../orders/repo.server';
 import {LATE_PAYMENT_HOURS, orderCode, statusAfterAsking} from '../orders/model';
 import {paymentProvider} from '../payments/select.server';
 import type {PaymentState} from '../payments/provider';
@@ -9,6 +9,9 @@ import {syncPosSales} from '../pos/sync.server';
 import {sendDueEmails} from '../orders/notify.server';
 import {dispatchDue} from '../delivery/dispatch.server';
 import {catchRefunds} from './refunds';
+import {warnUnaccepted} from './unaccepted';
+import {availabilityFrom} from '../orders/availability';
+import {storefront} from '../site/content';
 import {sendAlert} from './alert.server';
 
 type ScheduledEnv = {DB: D1Database; SHOP_ID: string; PAYMENTS: string; CHIP_SECRET_KEY: string; CHIP_BRAND_ID: string; STOREHUB_API_TOKEN: string} & Parameters<typeof sendDueEmails>[0];
@@ -56,6 +59,14 @@ export async function runScheduled(env: ScheduledEnv) {
     // After settling, so an order the job just found paid gets its rider and its receipt in the same run.
     ['book and follow riders', () => dispatchDue(env)],
     ['send order emails', () => sendDueEmails(env)],
+    [
+      'warn about orders nobody accepted',
+      async () => {
+        const now = new Date();
+        const {closedDays} = availabilityFrom(await closuresRepo(env.DB, env.SHOP_ID).all(), now);
+        await warnUnaccepted({orders: ordersRepo(env.DB, env.SHOP_ID), store: storefront, closedDays, alert: (alert) => sendAlert(alert), now});
+      },
+    ],
     ['record sales in StoreHub', () => syncPosSales(env)],
   ];
   for (const [name, step] of steps) {

@@ -35,11 +35,17 @@ export function storehubTransaction(sale: PosSale, shop: PosShop): StorehubTrans
     throw new Error(`Order ${orderCode(sale.orderId)}: its ${sale.items.length} lines make ${linesSen} sen, not the ${sale.totalSen} sen paid`);
   }
   const products = new Map(Object.entries(shop.products));
-  const items = sale.items.map((line): StorehubItem => {
-    const productId = products.get(line.dishId);
-    if (!productId) throw new Error(`No StoreHub product for dish "${line.dishId}"; add it to src/site/pos.ts`);
-    const lineSen = line.unitSen * line.quantity;
-    return {productId, quantity: line.quantity, unitPrice: ringgit(line.unitSen), subTotal: ringgit(lineSen), total: ringgit(lineSen), tax: 0, discount: 0};
+  // Dishes that share a product (a latte and a flat white) go in as one line at the same price.
+  const lines = new Map<string, {productId: string; unitSen: number; quantity: number}>();
+  for (const {dishId, unitSen, quantity} of sale.items) {
+    const productId = products.get(dishId);
+    if (!productId) throw new Error(`No StoreHub product for dish "${dishId}"; add it to src/site/pos.ts`);
+    const key = `${productId}@${unitSen}`;
+    lines.set(key, {productId, unitSen, quantity: quantity + (lines.get(key)?.quantity ?? 0)});
+  }
+  const items = [...lines.values()].map(({productId, unitSen, quantity}): StorehubItem => {
+    const lineSen = unitSen * quantity;
+    return {productId, quantity, unitPrice: ringgit(unitSen), subTotal: ringgit(lineSen), total: ringgit(lineSen), tax: 0, discount: 0};
   });
   const code = orderCode(sale.orderId);
   return {

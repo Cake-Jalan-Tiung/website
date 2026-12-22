@@ -4,7 +4,7 @@ import {ARRIVAL_OPENS_MINUTES, KITCHEN_STATUSES, ORDER_STATUSES, SOLD_STATUSES, 
 import type {ConfirmedEvent} from '../payments/provider';
 import type {PosSale} from '../pos/sale';
 import type {PosBacklog} from '../pos/status';
-import type {ClosureRow} from './availability';
+import {busySubject, type BusyMinutes, type ClosureRow} from './availability';
 import {insertDelivery, toDelivery, type DeliveryRecord, type DeliveryRow} from '../delivery/repo.server';
 import type {DropOff} from '../delivery/model';
 
@@ -155,6 +155,38 @@ export function ordersRepo(db: D1Database, shopId: string) {
       return true;
     },
 
+    /** Paid before `paidBefore` and still not accepted by the kitchen, soonest pick-up first. Staff test orders are not waited on. */
+    async unaccepted(paidBefore: Date, limit: number): Promise<{id: string; pickupAt: string; paidAt: string}[]> {
+      const rows = await db
+        .prepare(
+          `SELECT id, pickup_at, paid_at FROM orders WHERE shop_id = ? AND status = 'paid' AND paid_at < ?
+             AND id NOT IN (SELECT order_id FROM order_items WHERE dish_id = ?) ORDER BY pickup_at LIMIT ?`,
+        )
+        .bind(shopId, paidBefore.toISOString(), TEST_DISH.id, limit)
+        .all<{id: string; pickup_at: string; paid_at: string}>();
+      return rows.results.map((row) => ({id: row.id, pickupAt: row.pickup_at, paidAt: row.paid_at}));
+    },
+
+    /** Orders that were paid for, by the start of their code, part of the name or part of the phone, newest first. */
+    async find(query: string, limit: number): Promise<OrderRow[]> {
+      // LIKE's own wildcards in what was typed are matched as themselves.
+      const literal = (text: string) => text.replace(/[\\%_]/g, (character) => `\\${character}`);
+      const digits = query.replace(/\D/g, '').replace(/^(?:60|0)/, '');
+      const match = [`id LIKE ? ESCAPE '\\'`, `customer_name LIKE ? ESCAPE '\\'`];
+      const binds = [`${literal(query.toLowerCase())}%`, `%${literal(query)}%`];
+      // Four digits are enough to mean a phone; fewer would match almost every order.
+      if (digits.length >= 4) {
+        match.push('phone LIKE ?');
+        binds.push(`%${digits}%`);
+      }
+      const ids = await db
+        .prepare(`SELECT id FROM orders WHERE shop_id = ? AND paid_at IS NOT NULL AND (${match.join(' OR ')}) ORDER BY paid_at DESC LIMIT ?`)
+        .bind(shopId, ...binds, limit)
+        .all<{id: string}>();
+      const found = await Promise.all(ids.results.map((row) => this.get(row.id)));
+      return found.filter((order): order is OrderRow => order !== null);
+    },
+
     /**
      * What the scheduled sweep asks the provider about: orders still waiting for payment, then
      * expired or cancelled ones placed since `lateSince` that late money could still reach,
@@ -279,6 +311,13 @@ export function closuresRepo(db: D1Database, shopId: string) {
     },
     async open(subject: string) {
       await db.prepare('DELETE FROM closures WHERE shop_id = ? AND subject = ?').bind(shopId, subject).run();
+    },
+    /** How busy the kitchen is: one level at a time, so the last one goes as the next is set. Null is not busy. */
+    async setBusy(minutes: BusyMinutes | null, until: string | null, now: Date) {
+      await db.batch([
+        db.prepare("DELETE FROM closures WHERE shop_id = ? AND subject LIKE 'busy:%'").bind(shopId),
+        ...(minutes === null ? [] : [db.prepare('INSERT INTO closures (shop_id, subject, until, closed_at) VALUES (?, ?, ?, ?)').bind(shopId, busySubject(minutes), until, now.toISOString())]),
+      ]);
     },
   };
 }

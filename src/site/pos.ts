@@ -24,7 +24,10 @@ export const storehub = {
     'bakers-spanish-latte': '6717480000354b00082f9376',
     'iced-caramel-latte': '5f6ada978c11b40006f5a809', // Caramel Latte - Ice
     'iced-cafe-latte': '55acb2f240474a96d32434cc', // Latte / Capp / FW - Ice
-    latte: '559ccf07af3da5328e096025', // Latte; the site sells latte, cappuccino and flat white as one dish
+    latte: '559ccf07af3da5328e096025',
+    // Recorded as StoreHub's Latte, the same price, as they were while the site sold all three as one dish.
+    cappuccino: '559ccf07af3da5328e096025',
+    'flat-white': '559ccf07af3da5328e096025',
     'iced-long-black': '55acb2ac13d5f21cd346b35e', // Long Black - Ice
     'long-black': '55acb2d340474a96d32434c7',
     'strawberry-cream-cheese-danish': '600f782737aa480006c62eb5',

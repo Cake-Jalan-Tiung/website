@@ -176,7 +176,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 
 /* Media: a box of fixed proportions. A photo fills it, cropped; a stage fills it too, its
    drawing held to the box's real height (100cqh) instead of the stage's drawn height. */
-.media { display: block; container-type: size; width: 100%; overflow: hidden; }
+/* Cream until the photo has loaded, so a slow connection shows its place rather than a hole. */
+.media { display: block; container-type: size; width: 100%; overflow: hidden; background: var(--cjt-color-cream-100); }
 /* A photo answers the finger at once: it sinks a little while its dish or category is pressed. */
 @media (prefers-reduced-motion: no-preference) {
   .media { transition: scale 160ms cubic-bezier(0.2, 0, 0, 1); }
@@ -201,8 +202,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 .cardMedia { position: relative; display: block; }
 .money { font-weight: var(--cjt-weight-medium); font-variant-numeric: tabular-nums; }
 
-/* The dish's name is the button that opens it, stretched over its whole card or row. */
-.open { margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer; touch-action: manipulation; }
+/* The dish's name is the link that opens it, stretched over its whole card or row. */
+.open { color: inherit; text-decoration: none; touch-action: manipulation; }
 .open::after { content: ''; position: absolute; inset: 0; }
 .open:focus-visible { outline: none; }
 .open:focus-visible::after { outline: 2px solid var(--cjt-color-blue); outline-offset: 2px; }
@@ -477,6 +478,23 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 .sheetFoot > .cta { flex: 1 1 calc(var(--cjt-space-2xl) + var(--cjt-space-lg)); min-width: 0; }
 .sheetNote { flex: 1 1 100%; }
 
+.share { display: inline-flex; align-items: center; gap: var(--cjt-space-sm); min-height: var(--store-tap); margin-inline-start: calc(var(--cjt-space-xs) / 2 - var(--cjt-space-sm)); }
+
+/* A dish's own page: the photo beside its words, both from the top; on a phone the photo runs edge
+   to edge under the header, wide rather than square, so the name, price and Add share its screen. */
+.dish { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--cjt-space-xl); align-items: start; }
+.dishText { display: flex; flex-direction: column; align-items: flex-start; gap: var(--cjt-space-sm); min-width: 0; max-width: var(--cjt-measure); }
+.dishOrder { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cjt-space-sm); width: 100%; margin-block: var(--cjt-space-sm); }
+.dishOrder > .cta { flex: 1 1 calc(var(--cjt-space-2xl) + var(--cjt-space-lg)); min-width: 0; }
+.crumb { display: flex; align-items: center; min-height: var(--store-tap); text-decoration: none; }
+.crumb:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: 2px; }
+@media (max-width: 899px) {
+  /* The article itself runs to the screen's edges; its words take the gutter back. */
+  .dish { grid-template-columns: minmax(0, 1fr); gap: var(--cjt-space-sm); margin-inline: calc(-1 * var(--cjt-space-sm)); margin-block-start: calc(-1 * var(--cjt-space-lg)); }
+  .dishText { padding-inline: var(--cjt-space-sm); }
+  .dishMedia { aspect-ratio: 3 / 2; }
+  .dishMedia > .media { height: 100%; }
+}
 
 /* Focus mode's way back to the menu. */
 .back { display: flex; align-items: center; min-height: var(--store-tap); margin-inline-start: auto; text-decoration: none; }

@@ -10,7 +10,8 @@ import {useRouter} from '@tanstack/react-router';
 type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {ref?: Ref<HTMLAnchorElement>; to?: string};
 
 const inSite = (href: string | undefined): href is string => href !== undefined && href.startsWith('/') && !href.startsWith('//');
-const modified = (event: MouseEvent) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+/** Whether a click asks for a new tab, a new window or a download, which are the browser's to answer. */
+export const modified = (event: MouseEvent) => event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
 
 export function StoreLink({href, to: _to, target, download, onClick, onPointerEnter, onTouchStart, onFocus, ...rest}: Props) {
   const router = useRouter();

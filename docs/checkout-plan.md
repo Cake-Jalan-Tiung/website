@@ -69,6 +69,13 @@ Each phase ends in a check that is run, not assumed.
 
 12. **Customer emails.** Built 24 Nov 2026. The address checkout asks for now gets a receipt once the order is paid (code, pick-up time, what was bought, a link to the order) and a second email once it is ready, unless the customer already said I'm here (`src/orders/email.ts`). Sent from `orders@hello.cakejalantiung.app` through the `ORDER_EMAIL` binding; links point at `SITE_URL`. Every move to paid or ready asks for the emails due right after (the callback, the order page's own check, Mark ready); the 5-minute cron sends any still owed from the last 24 hours. Each send is claimed first in `order_emails` (migration 0008), so a customer gets each email once; a failed send is retried up to 3 times, alerting with the order code only. CHIP sends no receipt of its own (`send_receipt` is left off). Checked: unit tests for the emails and the send rules; the claim and the cron's query run against SQLite; `pnpm walk` produces one receipt and one ready email per order, captured by the local binding under `.cloudflare/tmp/email/`. Locally, links still point at the live site. The emails are drawn in the site's own tokens (type scale, spacing, colours) with the primary lockup, Burung Tiung, Jost and Paper Mono (SIL OFL 1.1, for labels, the code, times and money) served from `public/email/`, which `public/_headers` opens to other origins so mail apps can load the fonts. Both emails name the registered company, CJT Bakery Sdn. Bhd. (`legalName` in `content.ts`). The receipt email carries the receipt as an A5 PDF (`Receipt-<code>.pdf`, `src/orders/receipt-pdf.ts`), drawn in the Worker with pdf-lib from static Jost and Paper Mono TrueType cuts in `assets/fonts/` (their licences beside them) in about 0.1 s; if it cannot be drawn the email goes without it. It is not an LHDN e-invoice; `pnpm email-art` redraws those from `assets/marks/`.
 
+13. **A kitchen that can't miss an order.** Built 23 Dec 2026.
+   - The board (`src/orders/use-board.ts`) says when it has not heard from the site for 15 seconds, and sounds different while it lasts; a new order rings again every 30 seconds until accepted, during opening hours; the screen is kept awake where the browser allows it. An order paid 10 minutes ago and still under New while the shop is open is emailed to `ALERT_TO` by the cron (`src/ops/unaccepted.ts`), as a tablet that is off can't say so itself.
+   - Tickets for later days stand under their own day; To make today adds up what is still to make. Find an order searches paid orders of any day.
+   - Kitchen is busy adds 15 to 60 minutes before the soonest pick-up until the end of the day; Closed days takes a date off sale up to 180 days ahead. Both are rows in `closures` (`busy:<minutes>`, `day:<date>`), so there is no migration, and the server checks them again when an order is placed. Neither moves or cancels orders already placed.
+   - Latte, Cappuccino and Flat White are three dishes, so the kitchen is told which. All three are recorded in StoreHub as its Latte, as before.
+14. **Found and shared.** Built 23 Dec 2026. Every dish has a page, `/menu/<id>`; pages carry a description, a preview picture and schema.org data (the shop, the menu, each dish's price); `/sitemap.xml` and `/robots.txt` list what may be found. The Google rating is left out of that data, as Google does not allow a site to claim it.
+
 ## Running it locally
 
 ```bash
@@ -96,3 +103,5 @@ Launch takes payments into HAZLI JOHAR & CO's CHIP account until the shop opens 
 - The shop's own CHIP account, to replace HAZLI JOHAR & CO's (see Payment account).
 - The shop's own staff PIN, and which tablet the kitchen will use.
 - Pick-up lead time: how many minutes from paying to ready.
+- How many orders the kitchen can take in one 15-minute slot; until then a slot has no limit.
+- A privacy notice and a refund policy: the site collects names, phones and emails and shows neither.

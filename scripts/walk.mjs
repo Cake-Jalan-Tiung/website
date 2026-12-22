@@ -80,9 +80,10 @@ await page.waitForTimeout(800);
 const add = page.getByRole('button', {name: /^Add .* to bag$/});
 await add.nth(0).click();
 await add.nth(1).click();
-await page.getByRole('button', {name: 'Raspberry & Vanilla - Slice', exact: true}).click();
+await page.getByRole('link', {name: 'Raspberry & Vanilla - Slice', exact: true}).click();
 await page.waitForTimeout(600);
 await screen('dish-sheet');
+expect((await page.getByRole('dialog').getByRole('button', {name: 'Share'}).count()) === 1, 'the sheet offers Share');
 await page.getByRole('button', {name: /^Add RM /}).click();
 await page.waitForTimeout(600);
 // Taking a dish back out through the sheet: its count, down to nothing, Remove.
@@ -98,6 +99,19 @@ expect((await page.getByRole('button', {name: /^Change London to Shah Alam - Cak
 expect(!(await page.getByRole('link', {name: /^Bag, /}).isVisible()), 'on a phone the bag is at the foot of the screen, not also in the header');
 await page.evaluate(() => window.scrollTo(0, 2400));
 await screen('menu-with-bag');
+// The address Share sends opens the dish's own page, where it can be ordered; it is put back as it was.
+const visitor = await context.newPage();
+await visitor.goto(`${base}/menu/croissant`, {waitUntil: 'networkidle'});
+expect((await visitor.locator('h1').textContent()) === 'Croissant', 'a dish has its own page');
+expect((await visitor.locator('meta[property="og:image"]').getAttribute('content'))?.startsWith('https://'), 'a shared dish link carries its photo');
+await visitor.screenshot({path: `${out}/dish-page.png`});
+const inBagBefore = await visitor.evaluate(() => localStorage.getItem('cjt.bag.v1'));
+await visitor.getByRole('button', {name: /^(Add|Update) RM /}).click();
+expect(await visitor.getByRole('button', {name: /^Update RM /}).waitFor({timeout: 3000}).then(() => true, () => false), 'Add on the dish page puts it in the bag');
+await visitor.evaluate((was) => localStorage.setItem('cjt.bag.v1', was ?? '[]'), inBagBefore);
+await visitor.close();
+await page.reload({waitUntil: 'networkidle'});
+await page.waitForTimeout(600);
 
 const checkout = async () => {
   await page.goto(`${base}/checkout`, {waitUntil: 'networkidle'});
@@ -245,6 +259,19 @@ if (process.env.WALK_STAFF_PIN) {
   await screen('order-ready');
   await ticket.getByRole('button', {name: 'Collected'}).click();
   await staff.waitForTimeout(1000);
+  // Off the board, the order can still be found by its code, and by a phone number typed as people write it.
+  for (const query of [code, '012-345 6789']) {
+    await staff.getByRole('textbox', {name: 'Order code, name or phone'}).fill(query);
+    await staff.getByRole('button', {name: 'Find', exact: true}).click();
+    expect(await staff.getByRole('listitem').filter({hasText: `${code} · Aina`}).first().waitFor({timeout: 5000}).then(() => true, () => false), `Find finds the order by ${query}`);
+  }
+  // With the connection gone the board says so, and clears it once it is back.
+  await context.setOffline(true);
+  expect(await staff.getByText(/^Not connected since /).waitFor({timeout: 30000}).then(() => true, () => false), 'the board says when it has lost the site');
+  await staff.screenshot({path: `${out}/staff-offline.png`});
+  await context.setOffline(false);
+  expect(await staff.getByText(/^Not connected since /).waitFor({state: 'detached', timeout: 15000}).then(() => true, () => false), 'the board catches up by itself');
+  errors.splice(0, errors.length, ...errors.filter((text) => !text.includes('ERR_INTERNET_DISCONNECTED')));
   await staff.close();
   await page.goto(orderUrl, {waitUntil: 'networkidle'});
   await settle();

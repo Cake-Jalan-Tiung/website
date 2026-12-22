@@ -1,8 +1,7 @@
 // Where an order stands for its customer, for pick-up and delivery alike: the title and line they
 // read, the progress bar and how far along it is, and whether anything more will happen. The order
 // page, the last-order card and the emails all read it from here.
-import {DELIVERY_COPY, DELIVERY_STEPS} from '../delivery/model';
-import type {PublicOrder} from './functions';
+import {DELIVERY_COPY, DELIVERY_STEPS, type DeliveryState} from '../delivery/model';
 import {CUSTOMER_STEPS, customerCopy, isFinished, type OrderStatus} from './model';
 
 export type Journey = {
@@ -15,7 +14,7 @@ export type Journey = {
   finished: boolean;
 };
 
-type Trip = Pick<PublicOrder, 'status' | 'delivery'>;
+type Trip = {status: OrderStatus; delivery: {state: DeliveryState} | null};
 
 const PICKUP_STEPS = CUSTOMER_STEPS.map((step) => step.label);
 

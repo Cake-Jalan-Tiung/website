@@ -10,10 +10,11 @@ import {paymentProvider} from '../payments/select.server';
 import {alertLater} from '../ops/alert.server';
 import type {PaymentMethod, PaymentState} from '../payments/provider';
 import {CartError, KITCHEN_STATUSES, TEST_DISH, kitchenNext, orderCode, orderableDish, parseCustomer, paymentDueAt, priceCart, servingWindow, awaitsMoney, statusAfterAsking, type CartLine, type OrderStatus, type PricedCart, type PricedLine} from './model';
-import {isOpenSlot, pickupSlots, type Slot} from './pickup';
+import {isOpenSlot, pickupSlots, type Limits, type Slot} from './pickup';
 import {closuresRepo, ordersRepo, staffAttempts, type OrderRow} from './repo.server';
 import {notifyLater} from './notify.server';
-import {DELIVERY_SUBJECT, ORDERS_SUBJECT, assertAvailable, availabilityFrom, closureEnds, dishSubject, parseCloseFor, type Availability} from './availability';
+import {CLOSE_DAYS_AHEAD, DELIVERY_SUBJECT, ORDERS_SUBJECT, assertAvailable, availabilityFrom, closedDayEnds, closureEnds, daySubject, dishSubject, parseBusy, parseCloseFor, type Availability} from './availability';
+import {isThrottled} from '../ops/throttle.server';
 import {STAFF_COOKIE, STAFF_SESSION_DAYS, isStaffToken, issueStaffToken, sameSecret} from './staff-session.server';
 import {posStuckBefore, posState, posSyncOn, type PosBacklog, type PosState} from '../pos/status';
 import {deliverySetup, type Delivery} from '../delivery/select.server';
@@ -31,6 +32,13 @@ const readAvailability = async (now: Date) => availabilityFrom(await closures().
 const provider = () => paymentProvider(env);
 /** The browser's Google Maps key, public by design (restricted to the shop's domains). */
 const mapsKey = () => textAt(env, 'GOOGLE_MAPS_KEY');
+
+/** What narrows the times on offer for this cart right now. */
+const limitsFor = (cart: readonly CartLine[], {busyMinutes, closedDays}: Availability): Limits => ({window: servingWindow(storefront, cart)?.span, busyMinutes, closedDays});
+
+/** Who is asking, for the limits on how often. */
+const callerIp = () => getRequestHeader('CF-Connecting-IP') ?? 'local';
+const TOO_MANY = 'Too many tries from your connection. Wait a minute, then try again.';
 
 /** A validator that reads one string field. */
 const field = (key: string) => (input: unknown) => textAt(input, key);
@@ -93,7 +101,7 @@ export const getCheckoutOptions = createServerFn({method: 'POST'})
       return {
         ok: true,
         cart: priced,
-        slots: pickupSlots(storefront, new Date(), window?.span),
+        slots: pickupSlots(storefront, new Date(), limitsFor(cart, availability)),
         methods: await provider().methods(priced.totalSen),
         window: window ?? null,
         // The staff test item is a payment check, never a ride.
@@ -119,6 +127,7 @@ export const quoteDelivery = createServerFn({method: 'POST'})
     if (!isInArea(area, area.from, data.place)) {
       return {ok: false, canRetry: false, message: `We deliver up to ${area.radiusKm} km from the shop, and this address is ${formatDistance(metresBetween(area.from, data.place))} away. Choose Pick-up, or another address.`};
     }
+    if (await isThrottled(env.QUOTE_LIMIT, callerIp())) return {ok: false, canRetry: true, message: TOO_MANY};
     try {
       const quoted = await setup.courier.quote({place: area.from, address: storefront.address.join(', ')}, {place: data.place, address: data.address}, area.service);
       return {ok: true, ...quoted, token: await signQuote(env.SESSION_SECRET, data.place, quoted, new Date())};
@@ -147,16 +156,18 @@ export const placeOrder = createServerFn({method: 'POST'})
     delivery: isRecord(input) && isRecord(input.delivery) ? {dropOff: input.delivery.dropOff, token: textAt(input.delivery, 'token')} : null,
   }))
   .handler(async ({data}): Promise<Result<{orderId: string; redirectUrl: string}>> => {
+    if (await isThrottled(env.ORDER_LIMIT, callerIp())) return {ok: false, canRetry: true, message: TOO_MANY};
     try {
       const now = new Date();
       const payments = provider();
       const cart = priceCart(storefront, data.cart, {allowTest: await isStaff()});
-      assertAvailable(storefront, data.cart, await readAvailability(now));
+      const availability = await readAvailability(now);
+      assertAvailable(storefront, data.cart, availability);
       const customer = parseCustomer(data.customer);
-      if (!isOpenSlot(storefront, now, data.pickupAt, servingWindow(storefront, data.cart)?.span)) {
+      if (!isOpenSlot(storefront, now, data.pickupAt, limitsFor(data.cart, availability))) {
         throw new CartError(data.delivery ? 'That delivery time has just gone. Choose another.' : 'That pick-up time has just gone. Choose another.');
       }
-      const ride = data.delivery ? await deliveryFor(data.delivery, data.cart, now) : undefined;
+      const ride = data.delivery ? await deliveryFor(data.delivery, data.cart, availability, now) : undefined;
       const lines = ride ? [...cart.lines, {dishId: 'delivery', name: 'Delivery', unitSen: ride.feeSen, quantity: 1}] : cart.lines;
       const totalSen = cart.totalSen + (ride?.feeSen ?? 0);
       if (!(await payments.methods(totalSen)).some((method) => method.id === data.method)) throw new CartError('Choose a way to pay.');
@@ -188,10 +199,10 @@ export const placeOrder = createServerFn({method: 'POST'})
   });
 
 /** Checks a delivery as the order is placed: offered and not paused, inside the area, at the fee the customer was shown. */
-async function deliveryFor(input: {dropOff: unknown; token: string}, cart: CartLine[], now: Date) {
+async function deliveryFor(input: {dropOff: unknown; token: string}, cart: CartLine[], availability: Availability, now: Date) {
   const setup = delivery();
   if (!setup || cart.some((line) => line.dishId === TEST_DISH.id)) throw new CartError('Delivery isn’t available right now. Choose Pick-up.');
-  if ((await readAvailability(now)).deliveryPaused) throw new CartError('Delivery is paused for now. Choose Pick-up, or try again later.');
+  if (availability.deliveryPaused) throw new CartError('Delivery is paused for now. Choose Pick-up, or try again later.');
   const dropOff = parseDropOff(input.dropOff, (message) => new CartError(message));
   if (!isInArea(setup.area, setup.area.from, dropOff.place)) throw new CartError(`We deliver up to ${setup.area.radiusKm} km from the shop. Choose Pick-up, or another address.`);
   const quoted = await readQuote(env.SESSION_SECRET, input.token, dropOff.place, now);
@@ -199,8 +210,10 @@ async function deliveryFor(input: {dropOff: unknown; token: string}, cart: CartL
   return {dropOff, ...quoted};
 }
 
-/** Whether this deploy delivers at all: read once per visit, so pages render their delivery wording on the server. */
-export const getDelivers = createServerFn({method: 'GET'}).handler(async (): Promise<boolean> => delivery() !== null);
+/** What is fixed per deploy: whether it delivers at all, and the site's own address, which shared links and search engines are given. */
+export type SiteFacts = {delivers: boolean; origin: string};
+/** Read once per visit, so pages render their delivery wording on the server. */
+export const getSite = createServerFn({method: 'GET'}).handler(async (): Promise<SiteFacts> => ({delivers: delivery() !== null, origin: new URL(env.SITE_URL).origin}));
 
 /** What can be ordered right now: whether online ordering is paused, and which dishes are sold out. */
 export const getAvailability = createServerFn({method: 'GET'}).handler(async (): Promise<Availability> => readAvailability(new Date()));
@@ -217,11 +230,35 @@ export const setAvailability = createServerFn({method: 'POST'})
     };
   })
   .handler(async ({data}): Promise<Result<{availability: Availability}>> => {
-    if (!(await isStaff())) return {ok: false, message: 'Signed out. Enter the PIN again.'};
+    if (!(await isStaff())) return {ok: false, message: SIGNED_OUT};
     if (data.dishId && !orderableDish(storefront, data.dishId)) return {ok: false, message: 'That dish is not on the menu.'};
     const now = new Date();
     if (data.closeFor) await closures().close(data.subject, closureEnds(storefront, data.closeFor, now), now);
     else await closures().open(data.subject);
+    return {ok: true, availability: await readAvailability(now)};
+  });
+
+/** Staff close a day ahead of time, or open it again. */
+export const setClosedDay = createServerFn({method: 'POST'})
+  .validator((input: unknown) => ({day: textAt(input, 'day'), closed: isRecord(input) && input.closed === true}))
+  .handler(async ({data}): Promise<Result<{availability: Availability}>> => {
+    if (!(await isStaff())) return {ok: false, message: SIGNED_OUT};
+    const now = new Date();
+    if (data.closed) {
+      const until = closedDayEnds(storefront, data.day, now);
+      if (!until) return {ok: false, message: `Choose a day from today to ${CLOSE_DAYS_AHEAD} days ahead.`};
+      await closures().close(daySubject(data.day), until, now);
+    } else await closures().open(daySubject(data.day));
+    return {ok: true, availability: await readAvailability(now)};
+  });
+
+/** Staff ask for more time before every pick-up for the rest of the day, or stop asking (null). */
+export const setBusy = createServerFn({method: 'POST'})
+  .validator((input: unknown) => ({minutes: isRecord(input) ? parseBusy(input.minutes) : null}))
+  .handler(async ({data}): Promise<Result<{availability: Availability}>> => {
+    if (!(await isStaff())) return {ok: false, message: SIGNED_OUT};
+    const now = new Date();
+    await closures().setBusy(data.minutes, closureEnds(storefront, 'today', now), now);
     return {ok: true, availability: await readAvailability(now)};
   });
 
@@ -338,13 +375,14 @@ const MAX_FAILURES = 10;
 const MAX_FAILURES_EVERYWHERE = 50;
 const FAILURE_WINDOW_MINUTES = 15;
 
+const SIGNED_OUT = 'Signed out. Enter the PIN again.';
 const isStaff = () => isStaffToken(env.SESSION_SECRET, env.STAFF_PIN, getCookie(STAFF_COOKIE), new Date());
 
 export const staffLogin = createServerFn({method: 'POST'})
   .validator(field('pin'))
   .handler(async ({data: pin}): Promise<Result<object>> => {
     const now = new Date();
-    const ip = getRequestHeader('CF-Connecting-IP') ?? 'local';
+    const ip = callerIp();
     const attempts = staffAttempts(env.DB);
     const windowStart = new Date(now.getTime() - FAILURE_WINDOW_MINUTES * 60_000);
     const [fromHere, everywhere] = await Promise.all([attempts.recentFailures(ip, windowStart), attempts.recentFailures(null, windowStart)]);
@@ -444,23 +482,36 @@ export const getStaffBoard = createServerFn({method: 'GET'}).handler(async (): P
     repo().kitchen(startOfShopDay(storefront.timeZone, now)).then((orders) => withoutRefunded(orders, now)),
     syncOn ? repo().posBacklog(posStuckBefore(now)) : null,
   ]);
-  return {
-    orders: board.map((order) => ({
-      ...toPublic(order),
-      name: order.customer.name,
-      phone: order.customer.phone,
-      note: order.customer.note,
-      pos: syncOn ? posState(order, now) : null,
-      delivery: order.delivery ? toStaffDelivery(order.delivery) : null,
-    })),
-    pos: backlog,
-  };
+  return {orders: board.map((order) => toStaff(order, now, syncOn)), pos: backlog};
 });
+
+const toStaff = (order: OrderRow, now: Date, syncOn: boolean): StaffOrder => ({
+  ...toPublic(order),
+  name: order.customer.name,
+  phone: order.customer.phone,
+  note: order.customer.note,
+  pos: syncOn ? posState(order, now) : null,
+  delivery: order.delivery ? toStaffDelivery(order.delivery) : null,
+});
+
+const FIND_AT_LEAST = 2;
+const FIND_MOST = 20;
+
+/** Paid orders of any day, for a customer who calls or comes back: by code, name or phone. A POST, so a name or number is never in a URL. */
+export const findOrders = createServerFn({method: 'POST'})
+  .validator(field('query'))
+  .handler(async ({data}): Promise<Result<{orders: StaffOrder[]}>> => {
+    if (!(await isStaff())) return {ok: false, message: SIGNED_OUT};
+    const query = data.trim().slice(0, 60);
+    if (query.length < FIND_AT_LEAST) return {ok: false, message: 'Type at least two characters of the code, name or phone.'};
+    const now = new Date();
+    return {ok: true, orders: (await repo().find(query, FIND_MOST)).map((order) => toStaff(order, now, posSyncOn(env.PAYMENTS)))};
+  });
 
 export const advanceOrder = createServerFn({method: 'POST'})
   .validator(field('id'))
   .handler(async ({data: id}): Promise<Result<object>> => {
-    if (!(await isStaff())) return {ok: false, message: 'Signed out. Enter the PIN again.'};
+    if (!(await isStaff())) return {ok: false, message: SIGNED_OUT};
     const orders = repo();
     const order = await orders.get(id);
     const next = order && kitchenNext(order.status);
@@ -473,7 +524,7 @@ export const advanceOrder = createServerFn({method: 'POST'})
 export const bookRider = createServerFn({method: 'POST'})
   .validator(field('id'))
   .handler(async ({data: id}): Promise<Result<{state: DeliveryState}>> => {
-    if (!(await isStaff())) return {ok: false, message: 'Signed out. Enter the PIN again.'};
+    if (!(await isStaff())) return {ok: false, message: SIGNED_OUT};
     const deps = dispatchDeps(env, new Date());
     if (!deps) return {ok: false, message: 'This site has no rider service set up.'};
     const state = await book(id, deps, {byHand: true});
