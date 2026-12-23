@@ -1,4 +1,4 @@
-// Draws the brand marks the order emails show (src/orders/email.ts) as PNGs in public/email/:
+// Draws the brand marks the order emails show (src/orders/OrderEmail.tsx) as PNGs in public/email/:
 // mail apps do not show SVG. Each is drawn on the ground it sits on in the email, at three times
 // its shown width, so it stays sharp on a phone and keeps its colour where a mail app darkens
 // the page. Also copies Jost there, for the mail apps that load web fonts. Run: pnpm email-art
@@ -11,11 +11,13 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const out = `${root}public/email/`;
 const SCALE = 3;
 
-// `width` is the width each is shown at in the email, in px; email.ts reads the same numbers from EMAIL_ART.
+// `width` is the width each is shown at in the email, in px; OrderEmail.tsx's ART has the same numbers.
 const art = [
   {name: 'lockup', mark: 'primary-lockup', width: 240, ground: 'cream-100'},
   {name: 'tiung', mark: 'burung-tiung', width: 112, ground: 'cream-100'},
   {name: 'tiung-icon', mark: 'burung-tiung-icon', width: 32, ground: 'paper'},
+  // In place of a dish's photo when it has none.
+  {name: 'tiung-icon-cream', mark: 'burung-tiung-icon', width: 32, ground: 'cream-100'},
 ];
 
 mkdirSync(out, {recursive: true});

@@ -5,6 +5,9 @@
 // named for the width it really has. Writes everything every run and removes what has no source
 // left, so a replaced photo or a new quality always shows. Needs ImageMagick 7 with WebP
 // (`brew install imagemagick`). Run: pnpm photos
+//
+// Also writes each as a small square JPEG into public/email/dishes/<id>.jpg for the receipt email:
+// not every mail app reads WebP. Those are never removed: receipts already sent still show them.
 import {execFileSync} from 'node:child_process';
 import {mkdirSync, readdirSync, rmSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -13,8 +16,12 @@ const dir = fileURLToPath(new URL('../src/assets/photos/', import.meta.url));
 const out = `${dir}sized/`;
 const WIDTHS = [400, 800];
 const QUALITY = '76';
+const emailOut = fileURLToPath(new URL('../public/email/dishes/', import.meta.url));
+// Three times the 56px the receipt shows it at (src/orders/OrderEmail.tsx).
+const EMAIL_SIDE = 168;
 
 mkdirSync(out, {recursive: true});
+mkdirSync(emailOut, {recursive: true});
 const sources = readdirSync(dir).filter((file) => /\.(jpe?g|png|webp|avif)$/i.test(file));
 const wanted = new Set();
 for (const file of sources) {
@@ -25,6 +32,8 @@ for (const file of sources) {
     wanted.add(name);
     execFileSync('magick', [dir + file, '-auto-orient', '-resize', `${width}x>`, '-strip', '-quality', QUALITY, out + name]);
   }
+  const square = `${EMAIL_SIDE}x${EMAIL_SIDE}`;
+  execFileSync('magick', [dir + file, '-auto-orient', '-resize', `${square}^`, '-gravity', 'center', '-extent', square, '-strip', '-quality', '80', `${emailOut}${id}.jpg`]);
 }
 const removed = readdirSync(out).filter((name) => !wanted.has(name));
 for (const name of removed) rmSync(out + name);
