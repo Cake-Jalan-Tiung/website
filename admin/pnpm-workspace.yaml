@@ -1,0 +1,2 @@
+# Its own workspace root: the shop's install and lockfile stay untouched.
+packages: []

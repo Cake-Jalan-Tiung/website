@@ -1,0 +1,50 @@
+{
+  "name": "cakejalantiung-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "packageManager": "pnpm@10.32.1",
+  "scripts": {
+    "dev": "vite",
+    "build": "cf workers types && tsc --noEmit && cf build",
+    "typecheck": "cf workers types && tsc --noEmit",
+    "test": "vitest run",
+    "deploy": "cf deploy",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate:local": "cf d1 migrations apply 00000000-0000-4000-8000-000000000001 --local"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
+    "@better-auth/passkey": "1.7.31",
+    "@fontsource-variable/jost": "5.3.0",
+    "@heroicons/react": "2.2.0",
+    "@pdf-lib/fontkit": "1.1.1",
+    "@stylexjs/stylex": "0.19.2",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "better-auth": "1.7.31",
+    "drizzle-orm": "0.45.4",
+    "pdf-lib": "1.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
+    "@cloudflare/vite-plugin": "2.2.3",
+    "@cloudflare/vitest-plugin": "1.13.2",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.4.0",
+    "cf": "1.3.0",
+    "drizzle-kit": "0.31.11",
+    "oxc-transform-react": "0.164.0",
+    "typescript": "7.0.2",
+    "vite": "8.4.5",
+    "vitest": "5.1.2"
+  }
+}

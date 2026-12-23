@@ -1,0 +1,68 @@
+{
+  "name": "sarang",
+  "like": "neutral",
+  "mode": "light-only",
+  "settings": [
+    {
+      "thing": "accent",
+      "value": "#031CFE",
+      "source": "dial"
+    },
+    {
+      "thing": "font",
+      "value": "\"Jost Variable\", system-ui, sans-serif",
+      "source": "dial"
+    },
+    {
+      "thing": "--color-text-primary",
+      "value": "#111111",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "--color-text-secondary",
+      "value": "#5f5f5f",
+      "source": "token",
+      "mode": "light"
+    },
+    {
+      "thing": "headings",
+      "value": "medium",
+      "source": "dial",
+      "axis": "weight"
+    },
+    {
+      "thing": "corners",
+      "value": "round",
+      "source": "dial",
+      "on": "button"
+    },
+    {
+      "thing": "text-size",
+      "value": "large",
+      "source": "dial"
+    },
+    {
+      "thing": "background-color",
+      "value": "var(--color-accent-muted)",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected"
+    },
+    {
+      "thing": "color",
+      "value": "var(--color-text-accent)",
+      "source": "property",
+      "on": "side-nav-item",
+      "state": "selected"
+    },
+    {
+      "thing": "--color-background-body",
+      "value": "#f1f1f1",
+      "source": "token",
+      "mode": "light"
+    }
+  ],
+  "lifted": [],
+  "palette": "a55e0f70d6084b70f9accad5d313c5df853c24aff7a106d8fd2484d66ce9bba9"
+}

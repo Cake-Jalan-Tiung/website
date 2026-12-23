@@ -1,0 +1,16 @@
+/* Astryx's Theme sets tokens but does not paint the page; give the document its ground. */
+html {
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  /* The frame stays put; only its content scrolls. */
+  overscroll-behavior: none;
+}
+:is(a, button, label, select, summary) { touch-action: manipulation; }
+
+/* The page takes focus after a move in place; it is not a control, so no ring. */
+:is(main, [role='main']):focus, [tabindex='-1']:focus:not(:focus-visible) { outline: none; }
