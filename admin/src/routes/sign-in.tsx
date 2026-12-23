@@ -1,5 +1,5 @@
-import {useEffect, useState, type FormEvent} from 'react';
-import {createFileRoute, redirect} from '@tanstack/react-router';
+import {useEffect, useRef, useState, type FormEvent} from 'react';
+import {createFileRoute, redirect, useHydrated} from '@tanstack/react-router';
 import {createServerFn} from '@tanstack/react-start';
 import {getRequestHeaders} from '@tanstack/react-start/server';
 import {FingerPrintIcon} from '@heroicons/react/24/outline';
@@ -34,6 +34,10 @@ export const Route = createFileRoute('/sign-in')({
 const enter = () => window.location.assign('/');
 
 function SignIn() {
+  // Until the page's script runs, whatever is typed would be lost.
+  const isReady = useHydrated();
+  const emailInput = useRef<HTMLInputElement>(null);
+  useEffect(() => { if (isReady) emailInput.current?.focus(); }, [isReady]);
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<'email' | 'code'>('email');
@@ -90,10 +94,10 @@ function SignIn() {
           <Text color="secondary" justify="center">{APP_TAGLINE}</Text>
         </VStack>
         <Card padding={6}>
-          <form onSubmit={submit} noValidate>
+          <form onSubmit={submit} noValidate inert={!isReady}>
             <VStack gap={4}>
               {step === 'email' ? (
-                <TextInput label="Email" type="email" size="lg" value={email} onChange={setEmail} autoComplete="username webauthn" placeholder="you@example.com" hasAutoFocus />
+                <TextInput label="Email" type="email" size="lg" value={email} onChange={setEmail} autoComplete="username webauthn" placeholder="you@example.com" hasAutoFocus ref={emailInput} />
               ) : (
                 <CodeInput label="Six-digit code" length={6} value={code} onChange={(digits) => { setCode(digits); setProblem(null); }} onFull={(digits) => void act(() => verify(digits))} isWrong={problem !== null} description={`If ${email.trim()} is on the team, a code is on its way. It can take a minute.`} />
               )}

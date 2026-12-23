@@ -1,5 +1,6 @@
 // Forms: one object of values, inputs bound to its keys, and the server's answer beside the button.
 import {useEffect, useId, useRef, useState, type FormEvent, type ReactNode} from 'react';
+import {useHydrated} from '@tanstack/react-router';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import type {ISODateString} from '@astryxdesign/core/Calendar';
@@ -46,8 +47,10 @@ function useSubmit({onSubmit, done, onDone, isDisabled}: Pick<FormProps, 'onSubm
 /** A form on a page. */
 export function Form({submit, onSubmit, done, onDone, onCancel, isDisabled = false, children}: FormProps) {
   const form = useSubmit({onSubmit, done, onDone, isDisabled});
+  // Until the page's script runs, whatever is typed would be lost.
+  const isReady = useHydrated();
   return (
-    <form onSubmit={form.onSubmit} noValidate>
+    <form onSubmit={form.onSubmit} noValidate inert={!isReady}>
       <VStack gap={6}>
         {children}
         {form.problem}
