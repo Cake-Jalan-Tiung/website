@@ -1,13 +1,12 @@
 // The staff record as a form, used to add someone and to change them.
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {CheckboxList, CheckboxListItem} from '@astryxdesign/core/CheckboxList';
-import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {VStack} from '@astryxdesign/core/Stack';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {birthdayFromIc, type Day} from '../lib/dates';
-import {Choice, DayInput, Fields, useValues} from '../ui/form';
+import {Choice, DayInput, Fields, NumberField, useValues} from '../ui/form';
 import {Part} from '../ui/Page';
 import type {PersonInput} from './input';
 import {EMPLOYMENT_OPTIONS, ROLE_OPTIONS, SOCSO_OPTIONS, STATUS_OPTIONS, TAX_OPTIONS, WEEKDAYS} from './labels';
@@ -46,7 +45,7 @@ export function PersonFields({form: {values, set, bind}, outlets, today}: {form:
           <Selector label="Outlet" isOptional hasClear options={outlets.map(({id, name}) => ({value: id, label: name}))} value={values.outletId} onChange={(id) => set('outletId', id)} />
           <Choice label="Employment" options={EMPLOYMENT_OPTIONS} {...bind('employment')} />
           <DayInput label="Joined on" description="Leave grows with service from this day" {...bind('joinedOn')} />
-          <NumberInput label="Normal hours a day" description="Without the break. At most 8" min={1} max={8} step={0.5} {...bind('hoursPerDay')} />
+          <NumberField label="Normal hours a day" description="Without the break. At most 8" min={1} max={8} step={0.5} {...bind('hoursPerDay')} />
           <Choice label="Rest day" options={WEEKDAYS.map((label, i) => ({value: String(i), label}))} value={String(values.restDay)} onChange={(day) => { set('restDay', Number(day)); set('workDays', values.workDays.filter((other) => other !== Number(day))); }} />
         </Fields>
         <CheckboxList label="Working days" value={values.workDays.map(String)} onChange={(days) => set('workDays', days.map(Number))}>
@@ -69,7 +68,7 @@ export function PersonFields({form: {values, set, bind}, outlets, today}: {form:
         <Fields>
           <TextInput label="Tax number (TIN)" isOptional inputMode="numeric" description="The digits after IG" {...bind('taxNo')} />
           <Choice label="Family" options={TAX_OPTIONS} value={values.taxCategory === 1 ? '1' : values.taxCategory === 2 ? '2' : '3'} onChange={(category) => set('taxCategory', category === '1' ? 1 : category === '2' ? 2 : 3)} />
-          <NumberInput label="Children they claim for" description="A child in higher education or with a disability counts for more: enter LHDN’s number" min={0} max={40} isIntegerOnly {...bind('taxChildren')} />
+          <NumberField label="Children they claim for" description="A child in higher education or with a disability counts for more: enter LHDN’s number" min={0} max={40} isIntegerOnly {...bind('taxChildren')} />
         </Fields>
         <CheckboxInput label="Tax resident" description="In Malaysia 182 days or more this year" {...bind('isTaxResident')} />
         <CheckboxInput label="Registered as disabled" {...bind('isDisabled')} />

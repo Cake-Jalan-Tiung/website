@@ -4,7 +4,6 @@ import {z} from 'zod';
 import {Button} from '@astryxdesign/core/Button';
 import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {Link} from '@astryxdesign/core/Link';
-import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {adjustLeave, getTeamBalances, getTeamLeave} from '../../leave/functions';
@@ -12,7 +11,7 @@ import {LeaveList} from '../../leave/LeaveList';
 import {formatHalves, isBirthLeave} from '../../leave/rules';
 import {yearOf} from '../../lib/dates';
 import {year} from '../../lib/fields';
-import {Choice, FormDialog, useValues} from '../../ui/form';
+import {Choice, FormDialog, NumberField, useValues} from '../../ui/form';
 import {DataTable, type Column} from '../../ui/DataTable';
 import {Page, Part} from '../../ui/Page';
 import {YearNav} from '../../ui/show';
@@ -60,7 +59,7 @@ function AdjustDialog({year, people, types, onClose}: {year: number; people: {em
       <Choice label="Who" options={people.map(({employeeId, name}) => ({value: employeeId, label: name}))} {...bind('employeeId')} />
       <Choice label="Kind of leave" options={types.map(({id, name}) => ({value: id, label: name}))} {...bind('typeId')} />
       <Choice label="Change" options={[{value: 'add', label: 'Add days'}, {value: 'take', label: 'Take off days'}]} {...bind('direction')} />
-      <NumberInput label="Days" min={0.5} max={200} step={0.5} {...bind('days')} />
+      <NumberField label="Days" min={0.5} max={200} step={0.5} {...bind('days')} />
       <TextInput label="Why" placeholder="Worked on Thursday, 4 March" {...bind('reason')} />
     </FormDialog>
   );

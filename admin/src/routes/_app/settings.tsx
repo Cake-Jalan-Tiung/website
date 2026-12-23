@@ -4,7 +4,6 @@ import {z} from 'zod';
 import {Button} from '@astryxdesign/core/Button';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {List, ListItem} from '@astryxdesign/core/List';
-import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Tab, TabList} from '@astryxdesign/core/TabList';
 import {Text} from '@astryxdesign/core/Text';
@@ -16,7 +15,7 @@ import {dayAt, formatDay, formatShortDay, timeAt, yearOf} from '../../lib/dates'
 import {getActivity} from '../../people/functions';
 import {messageOf} from '../../lib/message';
 import {useAction} from '../../ui/action';
-import {DayInput, Fields, Form, FormDialog, useValues} from '../../ui/form';
+import {DayInput, Fields, Form, FormDialog, NumberField, useValues} from '../../ui/form';
 import {Page, Part} from '../../ui/Page';
 
 const TABS = [{value: 'company', label: 'Company'}, {value: 'leave', label: 'Leave'}, {value: 'holidays', label: 'Holidays'}, {value: 'activity', label: 'Activity'}] as const;
@@ -77,9 +76,9 @@ function CompanyForm({company: {id: _id, ...company}}: {company: Loaded['company
         </Part>
         <Part title="Pay and time">
           <Fields>
-            <NumberInput label="Pay day" description="Of the next month. By the 7th, by law" min={1} max={7} isIntegerOnly {...bind('payDay')} />
-            <NumberInput label="Unpaid break" units="minutes" description="Taken off shifts longer than 5 hours" min={0} max={120} isIntegerOnly {...bind('breakMinutes')} />
-            <NumberInput label="First year of leave records here" description="Nothing is carried over from before it" min={2020} max={2100} isIntegerOnly {...bind('leaveRecordsFrom')} />
+            <NumberField label="Pay day" description="Of the next month. By the 7th, by law" min={1} max={7} isIntegerOnly {...bind('payDay')} />
+            <NumberField label="Unpaid break" units="minutes" description="Taken off shifts longer than 5 hours" min={0} max={120} isIntegerOnly {...bind('breakMinutes')} />
+            <NumberField label="First year of leave records here" description="Nothing is carried over from before it" min={2020} max={2100} isIntegerOnly {...bind('leaveRecordsFrom')} />
           </Fields>
         </Part>
       </VStack>
@@ -143,9 +142,9 @@ function LeaveTypeDialog({type, onClose}: {type: LeaveType | null; onClose: () =
       <CheckboxInput label="Has a yearly limit" {...bind('hasLimit')} />
       {hasLimit && (
         <>
-          <NumberInput label="Under 2 years of service" units="days" min={0} max={366} {...bind('early')} />
-          <NumberInput label="2 to 5 years" units="days" min={0} max={366} {...bind('middle')} />
-          <NumberInput label="5 years or more" units="days" min={0} max={366} {...bind('late')} />
+          <NumberField label="Under 2 years of service" units="days" min={0} max={366} {...bind('early')} />
+          <NumberField label="2 to 5 years" units="days" min={0} max={366} {...bind('middle')} />
+          <NumberField label="5 years or more" units="days" min={0} max={366} {...bind('late')} />
         </>
       )}
       <CheckboxInput label="Paid" {...bind('isPaid')} />

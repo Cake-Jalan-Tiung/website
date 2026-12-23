@@ -3,7 +3,6 @@ import {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Banner} from '@astryxdesign/core/Banner';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
-import {NumberInput} from '@astryxdesign/core/NumberInput';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {pixel, proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
 import {Text} from '@astryxdesign/core/Text';
@@ -12,7 +11,7 @@ import {firstOf, formatMinutes, formatMonth, weekday} from '../lib/dates';
 import {formatHalves} from '../leave/rules';
 import {usePhone} from '../ui/DataTable';
 import {useAction} from '../ui/action';
-import {ClockTimeInput, DayInput, FormDialog, useValues} from '../ui/form';
+import {ClockTimeInput, DayInput, FormDialog, NumberField, useValues} from '../ui/form';
 import {State} from '../ui/show';
 import type {Timesheet} from './attendance.server';
 import {decideOvertime, removeShift, saveShift} from './functions';
@@ -113,7 +112,7 @@ function ShiftDialog({initial, employeeId, today, onClose}: {initial: ShiftValue
       <DayInput label="Day it started" max={today} {...bind('day')} />
       <ClockTimeInput label="Started" {...bind('from')} />
       <ClockTimeInput label="Finished" description="A time before the start means the next morning." {...bind('to')} />
-      <NumberInput label="Unpaid break" units="minutes" min={0} max={240} isIntegerOnly description="Taken off when the shift is longer than 5 hours." {...bind('breakMinutes')} />
+      <NumberField label="Unpaid break" units="minutes" min={0} max={240} isIntegerOnly description="Taken off when the shift is longer than 5 hours." {...bind('breakMinutes')} />
       <TextInput label="Why" placeholder="Forgot to clock out" {...bind('note')} />
     </FormDialog>
   );
@@ -124,7 +123,7 @@ function OvertimeDialog({day, employeeId, onClose}: {day: Day; employeeId: strin
   const rate = day.kind === 'rest' ? 'double' : day.kind === 'holiday' ? 'triple' : 'one and a half times';
   return (
     <FormDialog onClose={onClose} title="Overtime" subtitle={`They worked ${formatMinutes(day.extra)} past their normal hours. Approved minutes are paid at ${rate}.`} submit={values.minutes ? `Approve ${formatMinutes(values.minutes)}` : 'Don’t approve'} done="Overtime decided" onSubmit={() => decideOvertime({data: {employeeId, day: day.day, minutes: values.minutes}})}>
-      <NumberInput label="Minutes to pay" units="minutes" min={0} max={day.extra} isIntegerOnly description="Enter 0 to turn it down." {...bind('minutes')} />
+      <NumberField label="Minutes to pay" units="minutes" min={0} max={day.extra} isIntegerOnly description="Enter 0 to turn it down." {...bind('minutes')} />
     </FormDialog>
   );
 }

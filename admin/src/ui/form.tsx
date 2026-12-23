@@ -10,6 +10,7 @@ import {FormLayout} from '@astryxdesign/core/FormLayout';
 import {Layout, LayoutContent, LayoutFooter} from '@astryxdesign/core/Layout';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {Grid} from '@astryxdesign/core/Grid';
+import {NumberInput, type NumberInputProps} from '@astryxdesign/core/NumberInput';
 import {Selector} from '@astryxdesign/core/Selector';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {TimeInput, type ISOTimeString} from '@astryxdesign/core/TimeInput';
@@ -93,6 +94,11 @@ export function FormDialog({title, subtitle, onClose, submit, onSubmit, done, is
       />
     </Dialog>
   );
+}
+
+/** A number. Scrolling the page over it leaves it alone: Astryx's own steps the value, unseen. */
+export function NumberField(props: NumberInputProps) {
+  return <NumberInput {...props} isWheelEnabled={false} />;
 }
 
 /** Ringgit as people type them, sen as the app keeps them; null while it isn't an amount. */
