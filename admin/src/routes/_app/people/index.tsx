@@ -28,7 +28,7 @@ function People() {
   const rows = people.filter((person) => person.hasLeft === (shown === 'left') && `${person.fullName} ${person.preferredName} ${person.position} ${person.code}`.toLowerCase().includes(words));
   const add = me.role === 'owner' && <Button variant="primary" label="Add someone" href="/people/new" />;
   const columns: [Column<Row>, ...Column<Row>[]] = [
-    {key: 'name', header: 'Name', renderCell: ({id, fullName, code}) => <VStack gap={0}><Link href={`/people/${id}`}>{fullName}</Link><Text type="supporting" color="secondary">{code}</Text></VStack>},
+    {key: 'name', header: 'Name', renderCell: ({id, fullName, code}) => <VStack gap={0}><Link href={`/people/${id}`} color="primary" weight="medium">{fullName}</Link><Text type="supporting" color="secondary">{code}</Text></VStack>},
     {key: 'position', header: 'Position', renderCell: ({position, employment}) => <VStack gap={0}><Text>{position}</Text><Text type="supporting" color="secondary">{labelOf(EMPLOYMENT_OPTIONS, employment)}</Text></VStack>},
     {key: 'phone', header: 'Phone', renderCell: ({phone}) => (phone ? <Link href={`tel:${phone.replace(/[^\d+]/g, '')}`}>{phone}</Link> : null)},
     {key: 'joinedOn', header: 'Joined', renderCell: ({joinedOn}) => <Text textWrap="nowrap">{formatShortDay(joinedOn)} {yearOf(joinedOn)}</Text>},

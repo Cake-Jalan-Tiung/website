@@ -32,7 +32,7 @@ function TeamLeave() {
   const [isAdjusting, setIsAdjusting] = useState(false);
   type Line = (typeof balances.people)[number];
   const columns: [Column<Line>, ...Column<Line>[]] = [
-    {key: 'name', header: 'Name', renderCell: ({employeeId, name}) => <Link href={`/people/${employeeId}`}>{name}</Link>},
+    {key: 'name', header: 'Name', renderCell: ({employeeId, name}) => <Link href={`/people/${employeeId}`} color="primary" weight="medium">{name}</Link>},
     ...balances.types.flatMap(({id, name}, i): Column<Line>[] => (isBirthLeave(id) ? [] : [{key: id, header: name, align: 'end', renderCell: ({left}) => <Text hasTabularNumbers textWrap="nowrap">{formatHalves(left[i] ?? 0)}</Text>}])),
   ];
   return (

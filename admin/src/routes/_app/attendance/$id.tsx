@@ -15,8 +15,7 @@ export const Route = createFileRoute('/_app/attendance/$id')({
     const sheet = Route.useLoaderData();
     const {me} = Route.useRouteContext();
     return (
-      <Page title={sheet.name} back={{href: `/attendance?month=${sheet.month}`, label: 'Attendance'}}>
-        <MonthNav month={sheet.month} max={monthOf(me.today)} href={(next) => `/attendance/${sheet.employeeId}?month=${next}`} />
+      <Page title={sheet.name} back={{href: `/attendance?month=${sheet.month}`, label: 'Attendance'}} actions={<MonthNav month={sheet.month} max={monthOf(me.today)} href={(next) => `/attendance/${sheet.employeeId}?month=${next}`} />}>
         <TimesheetView sheet={sheet} today={me.today} />
       </Page>
     );

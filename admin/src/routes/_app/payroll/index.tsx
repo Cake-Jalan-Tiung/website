@@ -26,7 +26,7 @@ function Payrolls() {
   const action = next && next <= addMonths(current, 1) && <Button variant="primary" label={canPickMonth ? 'Start the first payroll' : `Start ${formatMonth(next)}`} isLoading={isBusy} onClick={() => (canPickMonth ? setIsPicking(true) : void run(() => start(next)))} />;
   type Row = (typeof payrolls)[number];
   const columns: [Column<Row>, ...Column<Row>[]] = [
-    {key: 'month', header: 'Month', renderCell: ({id, month}) => <Link href={`/payroll/${id}`}>{formatMonth(month)}</Link>},
+    {key: 'month', header: 'Month', renderCell: ({id, month}) => <Link href={`/payroll/${id}`} color="primary" weight="medium">{formatMonth(month)}</Link>},
     {key: 'state', header: 'State', renderCell: ({state}) => (state === 'final' ? <State variant="success" label="Final" /> : <State variant="warning" label="Draft" />)},
     {key: 'payOn', header: 'Pay day', renderCell: ({payOn}) => <Text textWrap="nowrap">{formatDay(payOn)}</Text>},
     {key: 'people', header: 'People', align: 'end', renderCell: ({state, people}) => (state === 'final' ? <Text hasTabularNumbers>{people}</Text> : null)},

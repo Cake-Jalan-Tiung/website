@@ -1,6 +1,7 @@
 import {createRouter} from '@tanstack/react-router';
 import {routeTree} from './routeTree.gen';
 import {Failed, NotFound} from './shell/Failed';
+import {Loading} from './shell/Loading';
 
 export function getRouter() {
   return createRouter({
@@ -11,6 +12,9 @@ export function getRouter() {
     defaultPreload: 'intent',
     // What someone is about to act on is read when they arrive, not when they pointed at the link.
     defaultPreloadStaleTime: 0,
+    // A move that takes longer than this shows that it is under way.
+    defaultPendingMs: 400,
+    defaultPendingComponent: Loading,
     defaultErrorComponent: Failed,
     defaultNotFoundComponent: NotFound,
   });

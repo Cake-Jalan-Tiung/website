@@ -11,7 +11,7 @@ import type {Context} from '../server/context.server';
 
 /** EPF, SOCSO, EIS and PCB for a month are all due by the fifteenth of the next. */
 const STATUTORY_DUE_DAY = 15;
-export type Due = {day: Day; title: string; href: string; isLate: boolean};
+export type Due = {day: Day; title: string; href: string; action: string; isLate: boolean};
 
 async function readDue(ctx: Context): Promise<Due[]> {
   const today = dayAt(ctx.now);
@@ -19,12 +19,12 @@ async function readDue(ctx: Context): Promise<Due[]> {
   const due: Due[] = [];
   for (const {id, month, state, payOn} of payrolls.slice(0, 2)) {
     const contributions = `${addMonths(month, 1)}-${STATUTORY_DUE_DAY}`;
-    if (state === 'draft') due.push({day: payOn, title: 'Finish the payroll and pay wages', href: `/payroll/${id}`, isLate: payOn < today});
-    else if (payOn >= today) due.push({day: payOn, title: 'Pay wages', href: `/payroll/${id}`, isLate: false});
-    if (contributions >= today) due.push({day: contributions, title: 'Pay EPF, SOCSO, EIS and PCB', href: `/payroll/${id}`, isLate: false});
+    if (state === 'draft') due.push({day: payOn, title: 'Finish the payroll and pay wages', href: `/payroll/${id}`, action: 'Open payroll', isLate: payOn < today});
+    else if (payOn >= today) due.push({day: payOn, title: 'Pay wages', href: `/payroll/${id}`, action: 'Open payroll', isLate: false});
+    if (contributions >= today) due.push({day: contributions, title: 'Pay EPF, SOCSO, EIS and PCB', href: `/payroll/${id}`, action: 'Open payroll', isLate: false});
   }
   // Nothing opened yet for a month that has ended: that is the next thing to do.
-  if (next && next < monthOf(today)) due.push({day: `${addMonths(next, 1)}-07`, title: 'Start last month’s payroll', href: '/payroll', isLate: `${addMonths(next, 1)}-07` < today});
+  if (next && next < monthOf(today)) due.push({day: `${addMonths(next, 1)}-07`, title: 'Start last month’s payroll', href: '/payroll', action: 'Start payroll', isLate: `${addMonths(next, 1)}-07` < today});
   return due.sort((a, b) => a.day.localeCompare(b.day));
 }
 

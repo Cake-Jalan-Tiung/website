@@ -71,7 +71,24 @@ it('corrects shifts, tells the person, and refuses nonsense', async () => {
 it('counts working days with nothing on them, up to yesterday', async () => {
   const line = (await readTeamMonth(world.manager.as(at('2027-01-05', '09:00')), '2027-01')).find(({employeeId}) => employeeId === world.aina.id);
   // 1 January is a holiday; the 2nd, 3rd and 4th were working days.
-  expect(line).toMatchObject({missing: 3, daysWorked: 0});
+  expect(line).toMatchObject({missing: 3, expected: 3, daysWorked: 0});
+});
+
+it('counts a day with hours as recorded, today’s included', async () => {
+  await clockIn(world.aina.as(at('2027-01-05', '08:00')), null);
+  const line = (await readTeamMonth(world.manager.as(at('2027-01-05', '09:00')), '2027-01')).find(({employeeId}) => employeeId === world.aina.id);
+  expect(line).toMatchObject({missing: 3, expected: 4, forgotten: 0});
+  const nextDay = (await readTeamMonth(world.manager.as(at('2027-01-06', '09:00')), '2027-01')).find(({employeeId}) => employeeId === world.aina.id);
+  expect(nextDay).toMatchObject({forgotten: 1});
+});
+
+it('doesn’t call someone missing on a day they don’t work', async () => {
+  const stateOn = async (day: string) => (await readToday(world.manager.as(at(day, '12:00')))).find(({employeeId}) => employeeId === world.aina.id);
+  expect(await stateOn('2027-01-04')).toMatchObject({state: 'out', kind: 'work'});
+  expect(await stateOn('2027-01-07')).toMatchObject({state: 'off', kind: 'rest'});
+  expect(await stateOn('2027-01-01')).toMatchObject({state: 'off', kind: 'holiday'});
+  await clockIn(world.aina.as(at('2027-01-07', '08:00')), null);
+  expect(await stateOn('2027-01-07')).toMatchObject({state: 'in'});
 });
 
 it('reminds about a forgotten shift once, by notice and email', async () => {

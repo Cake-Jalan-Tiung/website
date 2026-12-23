@@ -2,6 +2,7 @@
 import {useState} from 'react';
 import {Button} from '@astryxdesign/core/Button';
 import {Banner} from '@astryxdesign/core/Banner';
+import {Card} from '@astryxdesign/core/Card';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {HStack, VStack} from '@astryxdesign/core/Stack';
 import {pixel, proportional, Table, type TableColumn} from '@astryxdesign/core/Table';
@@ -29,6 +30,8 @@ export function TimesheetView({sheet, today, breakMinutes = 60}: {sheet: Timeshe
   const isPhone = usePhone();
   const start = today.startsWith(month) ? today : firstOf(month);
 
+  const add = (day: string) => setEditing({id: null, day, from: '08:00', to: '17:00', breakMinutes, note: ''});
+
   const overtimeOf = (day: Day) =>
     day.extra === 0 ? null : day.allowed === null ? (
       canEdit ? <Button size="sm" label={`Decide on ${formatMinutes(day.extra)}`} onClick={() => setDeciding(day)} /> : <State variant="warning" label={`${formatMinutes(day.extra)} waiting`} />
@@ -47,7 +50,10 @@ export function TimesheetView({sheet, today, breakMinutes = 60}: {sheet: Timeshe
       width: proportional(3),
       renderCell: (day) =>
         day.shifts.length === 0 ? (
-          <Note day={day} />
+          <HStack gap={2} vAlign="center" wrap="wrap">
+            <Note day={day} />
+            {canEdit && day.isMissing && <Button size="sm" variant="ghost" label="Add hours" aria-label={`Add hours on ${day.day}`} onClick={() => add(day.day)} />}
+          </HStack>
         ) : (
           <VStack gap={1}>
             {day.shifts.map((shift) => (
@@ -89,9 +95,9 @@ export function TimesheetView({sheet, today, breakMinutes = 60}: {sheet: Timeshe
       {sheet.isLocked && <Banner status="info" title={`${formatMonth(month)}’s payroll is final, so these hours can’t change.`} />}
       <HStack gap={3} wrap="wrap" vAlign="center" hAlign="between">
         <Text color="secondary">{sheet.worked ? `${formatMinutes(sheet.worked)} worked` : 'No hours yet'}{sheet.undecided > 0 ? `, ${formatMinutes(sheet.undecided)} of overtime waiting` : ''}</Text>
-        {canEdit && <Button label="Add a shift" onClick={() => setEditing({id: null, day: start, from: '08:00', to: '17:00', breakMinutes, note: ''})} />}
+        {canEdit && <Button label="Add a shift" onClick={() => add(start)} />}
       </HStack>
-      <Table data={days} columns={isPhone ? columns.slice(0, 2) : columns} idKey="day" density="compact" />
+      {isPhone ? <Table data={days} columns={columns.slice(0, 2)} idKey="day" density="compact" /> : <Card padding={4}><Table data={days} columns={columns} idKey="day" density="balanced" /></Card>}
       {editing && <ShiftDialog initial={editing} employeeId={employeeId} today={today} onClose={() => setEditing(null)} />}
       {deciding && <OvertimeDialog day={deciding} employeeId={employeeId} onClose={() => setDeciding(null)} />}
     </VStack>
