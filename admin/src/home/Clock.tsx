@@ -7,7 +7,7 @@ import {clockIn, clockOut} from '../attendance/functions';
 import {formatMinutes, timeAt} from '../lib/dates';
 import {useAction} from '../ui/action';
 
-type Reading = {since: number | null; isForgotten: boolean; today: {in: string; out: string | null}[]};
+type Reading = {since: number | null; wantsPlace: boolean; isForgotten: boolean; today: {in: string; out: string | null}[]};
 
 const PATIENCE = 6_000;
 /** Where the phone is, if it says in time. Clocking in never waits longer, or fails for want of it. */
@@ -19,7 +19,7 @@ const whereAmI = (): Promise<{lat: number; lng: number} | null> =>
     navigator.geolocation.getCurrentPosition(({coords}) => resolve({lat: coords.latitude, lng: coords.longitude}), () => resolve(null), {enableHighAccuracy: true, timeout: PATIENCE, maximumAge: 60_000});
   });
 
-export function Clock({since, isForgotten, today}: Reading) {
+export function Clock({since, wantsPlace, isForgotten, today}: Reading) {
   const {isBusy, run} = useAction();
   const [now, setNow] = useState<number | null>(null);
   useEffect(() => {
@@ -29,7 +29,7 @@ export function Clock({since, isForgotten, today}: Reading) {
     return () => clearInterval(timer);
   }, []);
   const isIn = since !== null;
-  const press = () => run(async () => { const place = await whereAmI(); await (isIn ? clockOut({data: place}) : clockIn({data: place})); }, {done: isIn ? 'Clocked out. Have a good rest.' : 'Clocked in. Have a good shift.'});
+  const press = () => run(async () => { const place = wantsPlace ? await whereAmI() : null; await (isIn ? clockOut({data: place}) : clockIn({data: place})); }, {done: isIn ? 'Clocked out. Have a good rest.' : 'Clocked in. Have a good shift.'});
   const earlier = today.filter((shift) => shift.out !== null).map((shift) => `${shift.in} to ${shift.out}`).join(', ');
   return (
     <Card padding={5}>

@@ -24,7 +24,7 @@ function HomePage() {
   const {me} = Route.useRouteContext();
   const {today, clock, coming, team, due, mine} = Route.useLoaderData();
   return (
-    <Page title={`Hello, ${me.name.split(' ')[0]}`} description={formatDay(today)}>
+    <Page title={`Hello, ${me.name}`} description={formatDay(today)}>
       {clock && <Clock {...clock} />}
       {mine && <Mine {...mine} />}
       {(team || due.length > 0) && <ToDo due={due} pendingLeave={team?.pendingLeave ?? 0} undecidedOvertime={team?.undecidedOvertime ?? 0} />}

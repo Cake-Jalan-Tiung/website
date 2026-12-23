@@ -36,6 +36,13 @@ it('notes how far from the shop, and never refuses for it', async () => {
   expect(metresBetween({lat: 3, lng: 101}, {lat: 3, lng: 101})).toBe(0);
 });
 
+it('asks for the phone’s place only once a shop has one', async () => {
+  const wants = async () => (await readClock(world.aina.as()))?.wantsPlace;
+  expect(await wants()).toBe(false);
+  await db.update(outlets).set({lat: 3.07, lng: 101.5});
+  expect(await wants()).toBe(true);
+});
+
 it('keeps a night shift on the day it began', async () => {
   await clockIn(world.aina.as(at('2027-01-04', '22:00')), null);
   await clockOut(world.aina.as(at('2027-01-05', '02:00')), null);

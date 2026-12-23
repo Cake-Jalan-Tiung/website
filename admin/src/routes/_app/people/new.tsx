@@ -1,4 +1,4 @@
-import {createFileRoute, useRouter} from '@tanstack/react-router';
+import {createFileRoute, redirect, useRouter} from '@tanstack/react-router';
 import {getOutlets} from '../../../company/functions';
 import {addPerson} from '../../../people/functions';
 import {PersonFields} from '../../../people/PersonFields';
@@ -7,7 +7,13 @@ import {Choice, Fields, Form, MoneyInput, useValues} from '../../../ui/form';
 import {VStack} from '@astryxdesign/core/Stack';
 import {Page, Part} from '../../../ui/Page';
 
-export const Route = createFileRoute('/_app/people/new')({loader: () => getOutlets(), component: AddPerson});
+export const Route = createFileRoute('/_app/people/new')({
+  beforeLoad: ({context}) => {
+    if (context.me.role !== 'owner') throw redirect({to: '/'});
+  },
+  loader: () => getOutlets(),
+  component: AddPerson,
+});
 
 function AddPerson() {
   const outlets = Route.useLoaderData();

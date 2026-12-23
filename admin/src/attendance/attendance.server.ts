@@ -1,5 +1,5 @@
 // Clocking in and out, and the timesheets that come of it.
-import {and, asc, desc, eq, gt, gte, isNull, lt, lte, ne, or} from 'drizzle-orm';
+import {and, asc, desc, eq, gt, gte, isNotNull, isNull, lt, lte, ne, or} from 'drizzle-orm';
 import type {z} from 'zod';
 import {changed, type Db} from '../db/db.server';
 import {employees, holidays, leaveDays, leaveRequests, leaveTypes, outlets, overtimeDecisions, shifts} from '../db/schema';
@@ -66,12 +66,15 @@ export async function clockOut(ctx: Context, position: Position): Promise<void> 
 export async function readClock(ctx: Context) {
   if (!ctx.actor.employeeId) return null;
   const today = dayAt(ctx.now);
-  const [open, todays] = await Promise.all([
+  const [open, pinned, todays] = await Promise.all([
     openShiftOf(ctx.db, ctx.actor.employeeId),
+    ctx.db.query.outlets.findFirst({columns: {id: true}, where: isNotNull(outlets.lat)}),
     ctx.db.select().from(shifts).where(and(eq(shifts.employeeId, ctx.actor.employeeId), eq(shifts.day, today))).orderBy(asc(shifts.clockIn)),
   ]);
   return {
     since: open?.clockIn.getTime() ?? null,
+    /** Without a shop's place to compare with, there is no use asking for the phone's. */
+    wantsPlace: pinned !== undefined,
     isForgotten: open !== undefined && ctx.now.getTime() - open.clockIn.getTime() > FORGOTTEN_MS,
     today: todays.map((shift) => ({in: timeAt(shift.clockIn), out: shift.clockOut ? timeAt(shift.clockOut) : null})),
   };
