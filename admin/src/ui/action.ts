@@ -19,7 +19,8 @@ export function useAction(): {isBusy: boolean; run: (work: () => Promise<unknown
       let problem: string | null = null;
       try {
         await work();
-        await router.invalidate();
+        // `sync` waits for the new data, so "Added" never shows over a list without it.
+        await router.invalidate({sync: true});
       } catch (error) {
         problem = messageOf(error);
       }
