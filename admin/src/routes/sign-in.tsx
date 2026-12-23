@@ -101,7 +101,7 @@ function SignIn() {
               ) : (
                 <CodeInput label="Six-digit code" length={6} value={code} onChange={(digits) => { setCode(digits); setProblem(null); }} onFull={(digits) => void act(() => verify(digits))} isWrong={problem !== null} description={`If ${email.trim()} is on the team, a code is on its way. It can take a minute.`} />
               )}
-              {problem && <Banner status="error" title={problem} />}
+              {problem && <Banner status="error" role="alert" title={problem} />}
               <Button type="submit" size="lg" variant="primary" label={step === 'email' ? 'Email me a code' : 'Sign in'} isLoading={busy === 'form'} isDisabled={step === 'email' ? !email.includes('@') : code.length !== 6} />
               {step === 'email' ? (
                 <>

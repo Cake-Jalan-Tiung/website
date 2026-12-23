@@ -42,7 +42,7 @@ function useSubmit({onSubmit, done, onDone, isDisabled}: Pick<FormProps, 'onSubm
     setProblem(null);
     if (await run(onSubmit, {done, onProblem: setProblem})) onDone?.();
   };
-  return {isBusy, onSubmit: (event: FormEvent) => void submit(event), problem: problem && <Banner ref={problemRef} status="error" title={problem} />};
+  return {isBusy, onSubmit: (event: FormEvent) => void submit(event), problem: problem && <Banner ref={problemRef} status="error" role="alert" title={problem} />};
 }
 
 /** A form on a page. */

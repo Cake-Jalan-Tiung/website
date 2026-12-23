@@ -263,8 +263,9 @@ export async function remindOpenShifts(db: Db, now: Date): Promise<void> {
   }
 }
 
-/** Timesheets with overtime the asker can still decide on: a final month's is settled. */
-export async function countUndecided(ctx: Context, months: readonly Month[]): Promise<number> {
-  const sheets = await Promise.all(months.map(async (month) => ((await isFinal(ctx.db, month)) ? [] : readTeamMonth(ctx, month))));
-  return sheets.flat().filter((line) => line.undecided > 0 && line.employeeId !== (ctx.actor.role === 'owner' ? null : ctx.actor.employeeId)).length;
+/** How many people have overtime in `month` that the asker can still decide on: a final month's is settled. */
+export async function countUndecided(ctx: Context, month: Month): Promise<number> {
+  if (await isFinal(ctx.db, month)) return 0;
+  const lines = await readTeamMonth(ctx, month);
+  return lines.filter((line) => line.undecided > 0 && line.employeeId !== (ctx.actor.role === 'owner' ? null : ctx.actor.employeeId)).length;
 }

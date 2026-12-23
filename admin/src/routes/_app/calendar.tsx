@@ -6,6 +6,7 @@ import {EmptyState} from '@astryxdesign/core/EmptyState';
 import {List, ListItem} from '@astryxdesign/core/List';
 import {MoreMenu} from '@astryxdesign/core/MoreMenu';
 import {HStack} from '@astryxdesign/core/Stack';
+import {Text} from '@astryxdesign/core/Text';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {atLeast} from '../../auth/roles';
@@ -15,7 +16,7 @@ import {month} from '../../lib/fields';
 import {useAction} from '../../ui/action';
 import {ClockTimeInput, DayInput, FormDialog, useValues} from '../../ui/form';
 import {Page} from '../../ui/Page';
-import {MonthNav, State} from '../../ui/show';
+import {MonthNav} from '../../ui/show';
 
 export const Route = createFileRoute('/_app/calendar')({
   validateSearch: z.object({month: month.optional().catch(undefined)}),
@@ -27,7 +28,7 @@ export const Route = createFileRoute('/_app/calendar')({
   component: CalendarPage,
 });
 
-const KINDS = {holiday: {variant: 'error', label: 'Holiday'}, event: {variant: 'accent', label: 'Event'}, leave: {variant: 'success', label: 'Leave'}} as const;
+const KINDS = {holiday: 'Holiday', event: 'Event', leave: 'Leave'} as const;
 type EventValues = {id: string | null; title: string; from: string; to: string; time: string; place: string; note: string};
 
 function CalendarPage() {
@@ -55,7 +56,7 @@ function CalendarPage() {
               description={[formatRange(entry.from, entry.to), entry.detail].filter(Boolean).join(' · ')}
               endContent={
                 <HStack gap={2} vAlign="center">
-                  <State {...KINDS[entry.kind]} />
+                  <Text color="secondary">{KINDS[entry.kind]}</Text>
                   {canEdit && entry.kind === 'event' && (
                     <MoreMenu label={`More for ${entry.title}`} items={[{label: 'Change', onClick: () => void edit(entry.id)}, {label: 'Remove', onClick: () => void run(() => removeEvent({data: {id: entry.id}}), {done: 'Event removed'})}]} />
                   )}

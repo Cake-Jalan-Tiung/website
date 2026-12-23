@@ -36,7 +36,7 @@ export async function readHome(ctx: Context) {
   const [clock, coming, team, due, own] = await Promise.all([
     readClock(ctx),
     readCalendar(ctx, today, addDays(today, 45)),
-    isTeam ? Promise.all([readToday(ctx), ctx.db.select({count: count()}).from(leaveRequests).where(eq(leaveRequests.state, 'pending')), countUndecided(ctx, [addMonths(month, -1), month])]) : null,
+    isTeam ? Promise.all([readToday(ctx), ctx.db.select({count: count()}).from(leaveRequests).where(eq(leaveRequests.state, 'pending')), Promise.all([addMonths(month, -1), month].map(async (of) => ({month: of, people: await countUndecided(ctx, of)})))]) : null,
     role === 'owner' ? readDue(ctx) : [],
     employeeId ? Promise.all([readLeave(ctx, employeeId, yearOf(today)), readMyPay(ctx)]) : null,
   ]);
@@ -44,7 +44,7 @@ export async function readHome(ctx: Context) {
     today,
     clock,
     coming: coming.slice(0, 6),
-    team: team ? {people: team[0], pendingLeave: team[1][0]?.count ?? 0, undecidedOvertime: team[2]} : null,
+    team: team ? {people: team[0], pendingLeave: team[1][0]?.count ?? 0, overtime: team[2].filter(({people}) => people > 0)} : null,
     due,
     mine: own
       ? {
