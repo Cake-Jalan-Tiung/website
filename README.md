@@ -96,6 +96,7 @@ src/
   system/        the brand: tokens, rules, primitives, components
 migrations/      D1 schema, applied in order
 docs/            checkout plan and decisions, design system
+admin/           the company's own admin (people, hours, leave, payroll): a separate Worker, see admin/README.md
 ```
 
 ## Deploying

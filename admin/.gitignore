@@ -1,0 +1,6 @@
+# The root .gitignore covers dependencies, builds, secrets and local state. These are pictures the theme editor draws.
+themes/*/*.png
+themes/*/preview.html
+themes/*/sheet*.html
+# Router generator scratch.
+.tanstack
