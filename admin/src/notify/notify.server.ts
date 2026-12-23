@@ -6,7 +6,7 @@ import {changed, type Db} from '../db/db.server';
 import {notifications, user} from '../db/schema';
 import {sendEmail, type EmailEnv} from './email.server';
 
-export type NotifyEnv = EmailEnv & {SITE_URL: string};
+export type NotifyEnv = EmailEnv;
 export type Notice = {
   title: string;
   body?: string;
@@ -61,7 +61,7 @@ export async function sendDueEmails(db: Db, env: NotifyEnv, now: Date): Promise<
     let state: 'sent' | 'failed' | 'none' = 'none';
     if (isActive) {
       try {
-        await sendEmail(env, to, {subject: notice.title, title: notice.title, body: notice.body || `Open ${APP_NAME} to see it.`, action: {label: 'Open', href: new URL(notice.href, env.SITE_URL).href}});
+        await sendEmail(env, to, {subject: notice.title, title: notice.title, body: notice.body || `Open ${APP_NAME} to see it.`, action: {label: `Open ${APP_NAME}`, href: new URL(notice.href, env.SITE_URL).href}});
         state = 'sent';
       } catch (error) {
         console.error('Notification email not sent', notice.id, error);

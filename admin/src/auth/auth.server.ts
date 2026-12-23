@@ -11,7 +11,7 @@ import {openDb, type Db} from '../db/db.server';
 import * as schema from '../db/schema';
 import {sendEmail, type EmailEnv} from '../notify/email.server';
 
-export type AuthEnv = EmailEnv & {DB: D1Database; AUTH_SECRET: string; OWNER_EMAIL: string; SITE_URL: string};
+export type AuthEnv = EmailEnv & {DB: D1Database; AUTH_SECRET: string; OWNER_EMAIL: string};
 const CODE_MINUTES = 10;
 
 export function createAuth(env: AuthEnv, background: (work: Promise<unknown>) => void) {
