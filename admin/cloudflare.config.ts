@@ -23,6 +23,8 @@ export default defineConfig(({mode}) => ({
       // The first person in: signing in with this address makes them an owner. Everyone else is invited.
       OWNER_EMAIL: bindings.secret(),
     },
+    // Beside the database, in Hong Kong: a request asks it several things, and each trip from Singapore costs time.
+    placement: {region: 'aws:ap-east-1'},
     domains: ['admin.cakejalantiung.app'],
     // One address only: passkeys and sessions belong to it.
     workersDev: false,
