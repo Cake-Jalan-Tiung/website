@@ -54,7 +54,7 @@ function PayrollPage() {
     confirm.show({title, description, actionLabel, actionVariant: isDestructive ? 'destructive' : 'primary', onAction: () => { confirm.hide(); void run(work, {done}); }});
 
   const columns: [Column<Entry>, ...Column<Entry>[]] = [
-    {key: 'name', header: 'Name', width: proportional(2), renderCell: ({employeeId, person}) => <Link href={`/payroll/${id}?slip=${employeeId}`}>{person.fullName}</Link>},
+    {key: 'name', header: 'Name', width: proportional(2), renderCell: ({employeeId, person}) => <Link href={`/payroll/${id}?slip=${employeeId}`} color="primary" weight="medium">{person.fullName}</Link>},
     {key: 'gross', header: 'Gross', align: 'end', renderCell: ({slip}) => <Money sen={slip.gross} />},
     {key: 'epf', header: 'EPF', align: 'end', renderCell: ({slip}) => <Money sen={slip.epfEmployee} />},
     {key: 'socso', header: 'SOCSO, EIS', align: 'end', renderCell: ({slip}) => <Money sen={slip.socsoEmployee + slip.lindung24 + slip.eisEmployee} />},

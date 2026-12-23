@@ -60,6 +60,10 @@ const format = (options: Intl.DateTimeFormatOptions) => {
 export const formatDay = format({weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'});
 /** "4 Jan" */
 export const formatShortDay = format({day: 'numeric', month: 'short'});
+/** "Mon" */
+export const formatWeekday = format({weekday: 'short'});
+/** "Jan" */
+export const formatMonthName = format({month: 'short'});
 const longMonth = format({month: 'long', year: 'numeric'});
 /** "January 2027" */
 export const formatMonth = (month: Month): string => longMonth(firstOf(month));
@@ -69,6 +73,15 @@ export function formatRange(from: Day, to: Day): string {
   if (from === to) return formatDay(from);
   const start = monthOf(from) === monthOf(to) ? String(Number(from.slice(8))) : `${formatShortDay(from)}${yearOf(from) === yearOf(to) ? '' : ` ${yearOf(from)}`}`;
   return `${start} – ${formatShortDay(to)} ${yearOf(to)}`;
+}
+
+/** How far off a day is: "Today", "In 3 days", "2 days ago". */
+export function fromToday(day: Day, today: Day): string {
+  const days = daysBetween(today, day);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
+  if (days === -1) return 'Yesterday';
+  return days > 0 ? `In ${days} days` : `${-days} days ago`;
 }
 
 /** 495 → "8h 15m" */

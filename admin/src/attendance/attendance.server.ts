@@ -142,8 +142,11 @@ export async function readTeamMonth(ctx: Context, month: Month) {
   return sheets.map(({employeeId, name, worked, undecided, days}) => ({
     employeeId, name, worked, undecided,
     daysWorked: days.filter((entry) => entry.worked > 0).length,
+    /** Working days so far that should have hours on them, and those that have none. */
+    expected: days.filter((entry) => entry.isMissing || (entry.kind === 'work' && !entry.leave && entry.shifts.length > 0)).length,
     missing: days.filter((entry) => entry.isMissing).length,
-    open: days.flatMap((entry) => entry.shifts).filter((shift) => shift.out === null).length,
+    /** Shifts someone forgot to end; one still being worked is nothing to look at. */
+    forgotten: days.flatMap(({day, shifts: ofDay}) => ofDay.filter((shift) => shift.out === null && ctx.now.getTime() - instantAt(day, shift.in).getTime() > FORGOTTEN_MS)).length,
   }));
 }
 
@@ -217,17 +220,22 @@ export async function readToday(ctx: Context) {
   need(ctx, 'manager');
   const {db, now} = ctx;
   const today: Day = dayAt(now);
-  const [people, todays, away] = await Promise.all([
+  const [people, todays, away, holidayRows] = await Promise.all([
     db.select().from(employees).where(and(lte(employees.joinedOn, today), or(isNull(employees.leftOn), gte(employees.leftOn, today)))).orderBy(asc(employees.fullName)),
     db.select().from(shifts).where(or(eq(shifts.day, today), isNull(shifts.clockOut))).orderBy(desc(shifts.clockIn)),
     db.select({employeeId: leaveDays.employeeId, name: leaveTypes.name}).from(leaveDays).innerJoin(leaveRequests, eq(leaveRequests.id, leaveDays.requestId)).innerJoin(leaveTypes, eq(leaveTypes.id, leaveRequests.typeId)).where(and(eq(leaveDays.day, today), eq(leaveRequests.state, 'approved'))),
+    // One moved off a rest day can come from up to a fortnight before.
+    db.select({day: holidays.day}).from(holidays).where(and(gte(holidays.day, addDays(today, -14)), lte(holidays.day, today))),
   ]);
   return people.map((person) => {
     const shift = todays.find((entry) => entry.employeeId === person.id);
     const leave = away.find((entry) => entry.employeeId === person.id);
+    const pattern = {workDays: person.workDays, restDay: person.restDay};
+    const kind = dayKind(today, pattern, holidaysFor(pattern, holidayRows.map(({day}) => day)));
     return {
       employeeId: person.id, name: displayName(person), position: person.position,
-      state: shift ? (shift.clockOut ? ('done' as const) : ('in' as const)) : leave ? ('leave' as const) : ('out' as const),
+      state: shift ? (shift.clockOut ? ('done' as const) : ('in' as const)) : leave ? ('leave' as const) : kind === 'work' ? ('out' as const) : ('off' as const),
+      kind,
       since: shift ? timeAt(shift.clockIn) : null,
       until: shift?.clockOut ? timeAt(shift.clockOut) : null,
       leave: leave?.name ?? null,
