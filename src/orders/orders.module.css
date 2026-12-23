@@ -3,7 +3,10 @@
 
 /* Checkout: the bag beside the steps on a wide screen; on a phone the bag first, then the steps,
    then Pay pinned to the foot of the screen. */
+/* Astryx's controls take their height from these two sizes: every touch target here is the storefront's 48px. */
 .checkout {
+  --size-element-md: var(--store-tap, 48px);
+  --size-element-lg: var(--store-tap, 48px);
   display: flex;
   flex-direction: column;
   gap: var(--cjt-space-lg);
@@ -52,26 +55,6 @@
   from { opacity: 0; translate: 0 var(--cjt-space-xs); }
 }
 
-/* Choices as chips: native radios, so the keyboard and screen readers get a real group. */
-.chips { display: flex; flex-wrap: wrap; gap: var(--cjt-space-xs); margin: 0; padding: 0; border: 0; }
-.chip { position: relative; display: inline-flex; align-items: center; min-height: var(--store-tap, 48px); padding-inline: var(--cjt-space-md); border-radius: var(--radius-full); cursor: pointer; background: var(--cjt-color-cream-100); touch-action: manipulation; }
-.chip input, .choiceRow input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
-.chip:has(input:checked) { background: var(--cjt-color-blue); }
-.chips .chip:has(input:checked) span { color: var(--cjt-color-cream-400); }
-.chip:has(input:focus-visible), .choiceRow:has(input:focus-visible) { outline: 2px solid var(--cjt-color-blue); outline-offset: 2px; }
-/* In forced colours the fills above are dropped, so the chosen chip and tick take the system's highlight. */
-@media (forced-colors: active) {
-  .chip:has(input:checked), .choiceRow:has(input:checked) .tick { forced-color-adjust: none; background: Highlight; }
-  .chips .chip:has(input:checked) span { color: HighlightText; }
-}
-
-/* Ways to pay as full-width rows with a round tick: the chosen one in pale cobalt, its tick filled. */
-.rows { display: flex; flex-direction: column; gap: var(--cjt-space-xs); margin: 0; padding: 0; border: 0; }
-.choiceRow { position: relative; display: flex; align-items: center; gap: var(--cjt-space-sm); min-height: var(--store-cta-h, 56px); padding-inline: var(--cjt-space-md); border-radius: var(--cjt-radius-lg); cursor: pointer; background: var(--cjt-color-cream-100); touch-action: manipulation; }
-.choiceRow:has(input:checked) { background: var(--cjt-color-blue-100); }
-.tick { flex-shrink: 0; box-sizing: border-box; width: 20px; height: 20px; border: 1px solid var(--cjt-color-muted); border-radius: var(--radius-full); background: var(--cjt-color-paper); }
-.choiceRow:has(input:checked) .tick { border-color: var(--cjt-color-blue); background: var(--cjt-color-paper); box-shadow: inset 0 0 0 4px var(--cjt-color-blue); }
-
 /* The time: the phone's own picker (a wheel on iOS), drawn as one field with a chevron. */
 .select { position: relative; display: flex; flex-direction: column; gap: var(--cjt-space-xs); }
 .select select {
@@ -104,8 +87,9 @@
 /* A returning customer's details on one block, with Edit. */
 .who { display: flex; flex-direction: column; padding: var(--cjt-space-sm) var(--cjt-space-md); border-radius: var(--cjt-radius-md); }
 .who * { overflow-wrap: anywhere; }
-.textButton { display: flex; align-items: center; min-height: var(--store-tap, 48px); padding: 0; border: 0; background: none; cursor: pointer; }
-.textButton:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: 2px; }
+
+/* A ghost button's words line up with the text above it, not its unseen edge. */
+.textStart { display: flex; margin-inline-start: calc(var(--cjt-space-xs) / 2 - var(--cjt-space-sm)); }
 
 /* Pay, pinned to the foot of the screen while the form scrolls, with any error right above it. */
 .payBar {
@@ -168,7 +152,7 @@
 
 /* The staff board: three columns of tickets, one big action each. */
 .column { display: flex; flex-direction: column; gap: var(--cjt-space-sm); min-width: 0; }
-.staffTicket { display: flex; flex-direction: column; gap: var(--cjt-space-sm); padding: var(--cjt-space-md); border: 1px solid var(--cjt-color-rule); border-radius: var(--cjt-radius-md); background: var(--cjt-color-paper); }
+.staffTicket { display: flex; flex-direction: column; gap: var(--cjt-space-sm); }
 .staffTicket[data-new] { border-color: var(--cjt-color-blue); box-shadow: inset 0 0 0 2px var(--cjt-color-blue); }
 .staffTicket[data-here] { border-color: var(--cjt-color-pink); box-shadow: inset 0 0 0 2px var(--cjt-color-pink); }
 /* A customer at the counter: the loudest thing on a ticket, a pink bar the width of it. */

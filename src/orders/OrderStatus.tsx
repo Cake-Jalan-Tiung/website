@@ -3,6 +3,7 @@
 // follows the order by itself until it is finished.
 import {useEffect, useRef, useState} from 'react';
 import {useRouter} from '@tanstack/react-router';
+import {Button} from '@astryxdesign/core/Button';
 import {Link} from '@astryxdesign/core/Link';
 import {storefront} from '../site/content';
 import {Cta} from '../storefront/bag';
@@ -256,9 +257,9 @@ function InstallCard() {
           <InstallSteps />
         </Type>
       )}
-      <button type="button" className={s.textButton} onClick={dismiss}>
-        <Label ink="blue">Not now</Label>
-      </button>
+      <span className={s.textStart}>
+        <Button variant="ghost" label="Not now" onClick={dismiss} />
+      </span>
     </section>
   );
 }

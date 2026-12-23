@@ -3,6 +3,7 @@
 import {Fragment, useEffect, useState} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
+import {Card} from '@astryxdesign/core/Card';
 import {Link} from '@astryxdesign/core/Link';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {formatDistance} from '../delivery/model';
@@ -128,7 +129,9 @@ function Ticket({order, isNew, onMoved}: {order: StaffOrder; isNew: boolean; onM
   const minutes = minutesUntil(order.pickupAt, Date.now());
   const {delivery} = order;
   return (
-    <article
+    <Card
+      role="article"
+      padding={6}
       className={s.staffTicket}
       data-new={isNew ? '' : undefined}
       data-here={order.arrivedAt ? '' : undefined}
@@ -172,9 +175,9 @@ function Ticket({order, isNew, onMoved}: {order: StaffOrder; isNew: boolean; onM
       {delivery ? <DeliveryDetails orderId={order.id} delivery={delivery} onMoved={onMoved} /> : null}
       <Row justify="between" align="center" gap="sm">
         <Stack gap="none">
-          <a href={`tel:${order.phone}`}>
-            <Type role="caption" ink="secondary">{order.phone} · {formatRM(order.totalSen)} paid</Type>
-          </a>
+          <Type role="caption" ink="secondary">
+            <Link href={`tel:${order.phone}`}>{order.phone}</Link> · {formatRM(order.totalSen)} paid
+          </Type>
           {order.pos ? (
             <Type role="caption" ink="secondary" className={order.pos === 'stuck' ? s.late : undefined}>{POS_LINE[order.pos]}</Type>
           ) : null}
@@ -193,7 +196,7 @@ function Ticket({order, isNew, onMoved}: {order: StaffOrder; isNew: boolean; onM
         ) : null}
       </Row>
       {error ? <Banner status="error" title={error} /> : null}
-    </article>
+    </Card>
   );
 }
 

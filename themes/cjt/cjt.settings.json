@@ -298,6 +298,88 @@
       "source": "property",
       "on": "button",
       "when": "variant:secondary"
+    },
+    {
+      "thing": "min-height",
+      "value": "56px",
+      "source": "property",
+      "on": "radio-list-item"
+    },
+    {
+      "thing": "background-color",
+      "value": "#FEF6E6",
+      "source": "property",
+      "on": "radio-list-item",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#DADEFF",
+      "source": "property",
+      "on": "radio-list-item",
+      "state": "selected",
+      "mode": "light"
+    },
+    {
+      "thing": "border-radius",
+      "value": "32px",
+      "source": "property",
+      "on": "radio-list-item"
+    },
+    {
+      "thing": "padding-inline",
+      "value": "24px",
+      "source": "property",
+      "on": "radio-list-item"
+    },
+    {
+      "thing": "border-radius",
+      "value": "24px",
+      "source": "property",
+      "on": "card"
+    },
+    {
+      "thing": "border-radius",
+      "value": "9999px",
+      "source": "property",
+      "on": "segmented-control"
+    },
+    {
+      "thing": "border-radius",
+      "value": "9999px",
+      "source": "property",
+      "on": "segmented-control-item"
+    },
+    {
+      "thing": "--color-border-emphasized",
+      "value": "#767676",
+      "source": "token",
+      "on": "radio-indicator",
+      "only": true,
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#FEF6E6",
+      "source": "property",
+      "on": "segmented-control",
+      "mode": "light"
+    },
+    {
+      "thing": "background-color",
+      "value": "#031CFE",
+      "source": "property",
+      "on": "segmented-control-item",
+      "state": "selected",
+      "mode": "light"
+    },
+    {
+      "thing": "color",
+      "value": "#FAE0AF",
+      "source": "property",
+      "on": "segmented-control-item",
+      "state": "selected",
+      "mode": "light"
     }
   ],
   "lifted": [],

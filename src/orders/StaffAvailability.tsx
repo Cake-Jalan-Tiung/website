@@ -1,10 +1,12 @@
 // What staff control from the kitchen screen: pausing online orders or delivery, telling customers
 // the kitchen is busy, closing a day ahead of time, and marking dishes sold out.
 import {useState} from 'react';
+import {AlertDialog} from '@astryxdesign/core/AlertDialog';
 import {Banner} from '@astryxdesign/core/Banner';
 import {Button} from '@astryxdesign/core/Button';
 import type {ISODateString} from '@astryxdesign/core/Calendar';
 import {DateInput} from '@astryxdesign/core/DateInput';
+import {List, ListItem} from '@astryxdesign/core/List';
 import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
 import {Switch} from '@astryxdesign/core/Switch';
 import {plainDateToISO} from '@astryxdesign/core/utils';
@@ -16,17 +18,17 @@ import {BUSY_CHOICES, CLOSE_DAYS_AHEAD, parseBusy, parseDay, type Availability, 
 import {showAvailability, useAvailability} from './availability-store';
 import {setAvailability, setBusy, setClosedDay} from './functions';
 import s from './orders.module.css';
-import st from './staff.module.css';
 
 type Outcome = {ok: true; availability: Availability} | {ok: false; message: string};
 
-type PauseCopy = {pauseToday: string; pauseUntil: string; resume: string; pausedToday: string; pausedUntil: string; meaning: string};
+type PauseCopy = {pauseToday: string; pauseUntil: string; confirm: string; resume: string; pausedToday: string; pausedUntil: string; meaning: string};
 
 /** What staff can pause: all online ordering, or delivery alone while pick-up goes on. */
 const PAUSES = {
   orders: {
     pauseToday: 'Pause for today',
     pauseUntil: 'Pause until I resume',
+    confirm: 'Pause online orders until you resume?',
     resume: 'Resume online orders',
     pausedToday: 'Paused for the rest of today',
     pausedUntil: 'Paused until you resume',
@@ -35,6 +37,7 @@ const PAUSES = {
   delivery: {
     pauseToday: 'Pause delivery for today',
     pauseUntil: 'Pause delivery until I resume',
+    confirm: 'Pause delivery until you resume?',
     resume: 'Resume delivery',
     pausedToday: 'Delivery paused for the rest of today',
     pausedUntil: 'Delivery paused until you resume',
@@ -42,7 +45,16 @@ const PAUSES = {
   },
 } as const satisfies Record<string, PauseCopy>;
 
+/** Pausing for today ends by itself. Pausing until resumed does not, and a forgotten one costs days of orders, so it asks first. */
 function Pause({copy, paused, change}: {copy: PauseCopy; paused: Closure | null; change: (closeFor: CloseFor | 'open') => Promise<void>}) {
+  const [asking, setAsking] = useState(false);
+  const [pausing, setPausing] = useState(false);
+  const pauseUntilResumed = async () => {
+    setPausing(true);
+    await change('until-reopened');
+    setPausing(false);
+    setAsking(false);
+  };
   return paused ? (
     <Stack gap="sm">
       <Banner status="warning" title={paused.until ? copy.pausedToday : copy.pausedUntil} description={copy.meaning} />
@@ -51,7 +63,17 @@ function Pause({copy, paused, change}: {copy: PauseCopy; paused: Closure | null;
   ) : (
     <Row gap="sm">
       <Button variant="secondary" label={copy.pauseToday} clickAction={() => change('today')} />
-      <Button variant="secondary" label={copy.pauseUntil} clickAction={() => change('until-reopened')} />
+      <Button variant="secondary" label={copy.pauseUntil} onClick={() => setAsking(true)} />
+      <AlertDialog
+        isOpen={asking}
+        onOpenChange={setAsking}
+        title={copy.confirm}
+        description={`${copy.meaning} It stays paused, tomorrow too, until someone resumes it here.`}
+        actionLabel="Pause"
+        actionVariant="primary"
+        onAction={() => void pauseUntilResumed()}
+        isActionLoading={pausing}
+      />
     </Row>
   );
 }
@@ -92,14 +114,15 @@ function ClosedDays({days, change}: {days: readonly string[]; change: (day: stri
       <Type role="subhead" as="h3">Closed days</Type>
       <Type role="body" ink="secondary">For public holidays and days off. Customers can still order for other days. Orders already placed for a day stay on the board.</Type>
       {days.length > 0 ? (
-        <ul className={st.days}>
+        <List hasDividers edge="flush">
           {days.map((closed) => (
-            <li key={closed} className={st.dayRow}>
-              <Type role="body">{readDay(closed)}</Type>
-              <Button variant="ghost" label="Open again" aria-label={`Open again on ${readDay(closed)}`} clickAction={() => change(closed, false)} />
-            </li>
+            <ListItem
+              key={closed}
+              label={readDay(closed)}
+              endContent={<Button variant="ghost" label="Open again" aria-label={`Open again on ${readDay(closed)}`} clickAction={() => change(closed, false)} />}
+            />
           ))}
-        </ul>
+        </List>
       ) : null}
       <Row gap="sm" align="end">
         <DateInput label="Day to close" value={day} onChange={setDay} min={plainDateToISO(today)} max={plainDateToISO(addDays(today, CLOSE_DAYS_AHEAD))} weekStartsOn="mon" />

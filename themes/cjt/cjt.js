@@ -578,12 +578,17 @@ export const cjtTheme = {
     },
     "segmented-control": {
       "base": {
-        "padding": "var(--spacing-1)"
+        "padding": "var(--spacing-1)",
+        "borderRadius": "9999px",
+        "@light": {
+          "backgroundColor": "#FEF6E6"
+        }
       }
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#5d5d5d, #c6c6c6)"
+        "--color-text-secondary": "light-dark(#5d5d5d, #c6c6c6)",
+        "borderRadius": "9999px"
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -595,7 +600,11 @@ export const cjtTheme = {
         "height": "calc(var(--size-element-lg) - 8px)"
       },
       "selected": {
-        "boxShadow": "none"
+        "boxShadow": "none",
+        "@light": {
+          "backgroundColor": "#031CFE",
+          "color": "#FAE0AF"
+        }
       }
     },
     "switch": {
@@ -622,7 +631,8 @@ export const cjtTheme = {
         "borderStyle": "solid",
         "borderWidth": "1px",
         "borderColor": "var(--color-border)",
-        "boxShadow": "none"
+        "boxShadow": "none",
+        "borderRadius": "24px"
       },
       "variant:blue": {
         "--color-text-secondary": "light-dark(#525252, #b9b9b9)"
@@ -816,6 +826,28 @@ export const cjtTheme = {
       "base": {
         "borderRadius": "32px",
         "borderWidth": "0px"
+      }
+    },
+    "radio-list-item": {
+      "base": {
+        "minHeight": "56px",
+        "@light": {
+          "backgroundColor": "#FEF6E6"
+        },
+        "borderRadius": "32px",
+        "paddingInline": "24px"
+      },
+      "selected": {
+        "@light": {
+          "backgroundColor": "#DADEFF"
+        }
+      }
+    },
+    "radio-indicator": {
+      "base": {
+        "@light": {
+          "--color-border-emphasized": "#767676"
+        }
       }
     }
   },
