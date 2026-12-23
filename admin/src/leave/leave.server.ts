@@ -154,6 +154,7 @@ export type Paper = {name: string; bytes: Uint8Array};
 export async function askForLeave(ctx: Context, files: Pick<R2Bucket, 'put' | 'delete'>, input: LeaveInput, paper: Paper | null): Promise<string> {
   const {db, now, actor} = ctx;
   const employeeId = ownRecord(ctx);
+  const booked = await db.$count(leaveDays, eq(leaveDays.employeeId, employeeId));
   const {type, days, halves, problem} = await planLeave(ctx, employeeId, input);
   if (problem) throw new Refusal(problem);
   await refuseIfPaid(db, employeeId, type.isPaid, days.map(({day}) => day));
@@ -166,13 +167,15 @@ export async function askForLeave(ctx: Context, files: Pick<R2Bucket, 'put' | 'd
   try {
     await db.batch([
       db.insert(leaveRequests).values({id, employeeId, typeId: type.id, from: input.from, to: input.to, part: input.part, halves, reason: input.reason, paperKey, paperName: paper?.name.slice(0, 120) ?? null, createdAt: now}),
-      // One statement for every day, however long the leave. A day already taken fails the whole request.
-      db.insert(leaveDays).select(sql`SELECT ${id}, ${employeeId}, value->>'day', value->>'halves' FROM json_each(${JSON.stringify(days)})`),
+      // One statement for every day, however long the leave. It fails the whole request if a day is taken, or if
+      // other leave was booked since this was planned: the days left were worked out without it.
+      db.insert(leaveDays).select(sql`SELECT CASE WHEN (SELECT count(*) FROM leave_days WHERE employee_id = ${employeeId} AND request_id <> ${id}) = ${booked} THEN ${id} END, ${employeeId}, value->>'day', value->>'halves' FROM json_each(${JSON.stringify(days)})`),
       ...(notice ? [notice] : []),
     ]);
   } catch (error) {
     if (paperKey) await files.delete(paperKey);
-    if (/UNIQUE constraint failed: leave_days/.test(describe(error))) throw new Refusal('You already have leave on one of those days.');
+    // Planned again with the other leave in it, which goes through or says what is wrong.
+    if (/constraint failed: leave_days/.test(describe(error))) return askForLeave(ctx, files, input, paper);
     throw error;
   }
   return id;

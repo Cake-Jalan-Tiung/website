@@ -14,3 +14,37 @@ html {
 
 /* The page takes focus after a move in place; it is not a control, so no ring. */
 :is(main, [role='main']):focus, [tabindex='-1']:focus:not(:focus-visible) { outline: none; }
+
+/* The sign-in code: a clear field over one box a digit (src/ui/CodeInput.tsx). */
+.code-input { position: relative; display: flex; margin-top: var(--spacing-1); gap: var(--spacing-2); }
+.code-input > span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  height: calc(var(--size-element-lg) * 1.4);
+  border: var(--border-width) solid var(--color-border-emphasized);
+  border-radius: var(--radius-element);
+  background: var(--color-background-surface);
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+.code-input > input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  font-size: var(--font-size-lg);
+  outline: none;
+  cursor: text;
+}
+.code-input > input::selection { background: none; }
+.code-input > input:-webkit-autofill { opacity: 0; }
+.code-input[data-wrong] > span { border-color: var(--color-border-error); }
+.code-input > input:focus ~ span[data-next] {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 var(--border-width) var(--color-accent), 0 0 0 var(--spacing-1) var(--color-accent-muted);
+}

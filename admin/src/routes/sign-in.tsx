@@ -15,6 +15,7 @@ import {Text} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {APP_NAME, APP_TAGLINE} from '../app';
 import {authClient} from '../auth/client';
+import {CodeInput} from '../ui/CodeInput';
 import {Mark} from '../ui/Mark';
 import {readActor} from '../server/session.server';
 
@@ -54,18 +55,22 @@ function SignIn() {
     setCode('');
     setStep('code');
   };
-  const verify = async () => {
-    const {error} = await authClient.signIn.emailOtp({email: email.trim(), otp: code.trim()});
-    if (error) return setProblem(error.status === 429 ? 'Too many tries. Wait a minute, then ask for a new code.' : 'That code isn’t right, or it has run out. Check it, or ask for a new one.');
-    enter();
+  const verify = async (digits: string) => {
+    const {error} = await authClient.signIn.emailOtp({email: email.trim(), otp: digits});
+    if (!error) return enter();
+    setCode('');
+    setProblem(error.status === 429 ? 'Too many tries. Wait a minute, then ask for a new code.' : 'That code isn’t right, or it has run out. Check it, or ask for a new one.');
   };
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const act = async (work: () => Promise<void>) => {
     if (busy) return;
     setBusy('form');
     setProblem(null);
-    await (step === 'email' ? send() : verify());
+    await work();
     setBusy(null);
+  };
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void act(() => (step === 'email' ? send() : verify(code)));
   };
   const usePasskey = async () => {
     setBusy('passkey');
@@ -85,12 +90,12 @@ function SignIn() {
           <Text color="secondary" justify="center">{APP_TAGLINE}</Text>
         </VStack>
         <Card padding={6}>
-          <form onSubmit={(event) => void submit(event)} noValidate>
+          <form onSubmit={submit} noValidate>
             <VStack gap={4}>
               {step === 'email' ? (
                 <TextInput label="Email" type="email" size="lg" value={email} onChange={setEmail} autoComplete="username webauthn" placeholder="you@example.com" hasAutoFocus />
               ) : (
-                <TextInput label="Six-digit code" size="lg" value={code} onChange={(value) => setCode(value.replace(/\D/g, '').slice(0, 6))} inputMode="numeric" autoComplete="one-time-code" description={`If ${email.trim()} is on the team, a code is on its way. It can take a minute.`} hasAutoFocus />
+                <CodeInput label="Six-digit code" length={6} value={code} onChange={(digits) => { setCode(digits); setProblem(null); }} onFull={(digits) => void act(() => verify(digits))} isWrong={problem !== null} description={`If ${email.trim()} is on the team, a code is on its way. It can take a minute.`} />
               )}
               {problem && <Banner status="error" title={problem} />}
               <Button type="submit" size="lg" variant="primary" label={step === 'email' ? 'Email me a code' : 'Sign in'} isLoading={busy === 'form'} isDisabled={step === 'email' ? !email.includes('@') : code.length !== 6} />
