@@ -55,19 +55,19 @@ function Money({text, role = 'body'}: {text: string; role?: 'body' | 'subhead'})
   );
 }
 
-/** The cobalt square at a ticket's end, with the arrow; ink on a cobalt ground, where cobalt would vanish. */
+/** The cobalt disc at a pill's end, with the arrow. */
 function Go() {
   return (
-    <Field as="span" colour={useGround() === 'blue' ? 'ink' : 'blue'} outlined={false} className={s.ticketGo} aria-hidden>
+    <Field as="span" colour="blue" outlined={false} className={s.ticketGo} aria-hidden>
       <Type role="subhead">→</Type>
     </Field>
   );
 }
 
 /**
- * The one big action on a screen, as a counter ticket: a cream field with what it does on the
- * left and, when it costs something, the amount on the right, then a cobalt square with the
- * arrow; on a cream band the field is paper, so the ticket still stands out. A link with `href`,
+ * The one big action on a screen: a cream pill with what it does on the left and, when it costs
+ * something, the amount on the right, then a cobalt disc with the arrow; on a cream band the pill
+ * is paper, so it still stands out. A link with `href`,
  * otherwise a button; `busy` keeps it pressed while what it started is under way, without
  * disabling it, so focus stays on it. `label` names it for a screen reader when the words alone
  * are not enough.
@@ -87,8 +87,8 @@ export function Cta({children, value, label, compact = false, href, id, onClick,
 }) {
   const body = useGround() === 'cream-400' ? 'paper' : 'cream-400';
   const face = (
-    <span className={s.ticket}>
-      <Field as="span" colour={body} outlined={false} className={s.ticketBody}>
+    <Field as="span" colour={body} outlined={false} className={s.ticket}>
+      <span className={s.ticketBody}>
         <Type role="body" className={s.ticketLabel}>
           {children}
         </Type>
@@ -98,9 +98,9 @@ export function Cta({children, value, label, compact = false, href, id, onClick,
             <Money text={value} />
           </>
         ) : null}
-      </Field>
+      </span>
       <Go />
-    </span>
+    </Field>
   );
   const size = compact ? '' : undefined;
   if (href) return <StoreLink href={href} id={id} className={s.cta} aria-label={label} data-compact={size}>{face}</StoreLink>;
@@ -120,8 +120,9 @@ export function Stepper({name, quantity, onChange, min = 0, staged = false}: {na
   const removes = quantity === 1 && min === 0 && !staged;
   const atLeast = quantity <= min;
   const atMost = quantity >= MAX_QUANTITY;
+  const onPaper = useGround() === 'paper';
   return (
-    <span className={s.stepper} role="group" aria-label={`${name}, quantity`}>
+    <Field as="span" colour={onPaper ? 'cream-100' : 'paper'} outlined={false} className={s.stepper} role="group" aria-label={`${name}, quantity`}>
       {/* At one, the next tap takes the dish out: × says so, not another −. */}
       <button type="button" className={s.stepperButton} aria-label={removes ? `Remove ${name}` : `One less ${name}`} onClick={() => !atLeast && onChange(quantity - 1)} aria-disabled={atLeast || undefined}>
         <span className={s.glyph} aria-hidden>
@@ -136,7 +137,7 @@ export function Stepper({name, quantity, onChange, min = 0, staged = false}: {na
           +
         </span>
       </button>
-    </span>
+    </Field>
   );
 }
 
@@ -270,7 +271,7 @@ function useOutOfView(id: string | undefined) {
 /**
  * The foot of a phone's screen, where the thumb rests, always holds the next step. From 600px up
  * the header's BagButton does instead, so the bag is never shown twice. While the bag
- * has something in it: one cobalt bar, the count, View bag, the soonest pick-up and the total, one
+ * has something in it: one floating pill, the count, View bag, the soonest pick-up and the total, one
  * tap to checkout. While it is empty and the page names an `idle` action: that action and whether
  * the shop is open, once the page's own button for it (`standsIn`, an element id) has scrolled out
  * of sight, so the two are never on screen together. The idle bar is for phones; a wide screen has

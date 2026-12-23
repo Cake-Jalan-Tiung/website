@@ -16,8 +16,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 }
 
 
-/* The header: sticky, one row, a hairline under it. */
-.header { position: sticky; top: 0; z-index: 2; border-bottom: 1px solid var(--cjt-color-rule); view-transition-name: store-header; }
+/* The header: sticky, one row, paper with no rule under it. */
+.header { position: sticky; top: 0; z-index: 2; view-transition-name: store-header; }
 .headerInner {
   display: flex;
   align-items: center;
@@ -77,10 +77,10 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
    so its foot never falls past the fold. A very short window keeps a 320px floor and scrolls. */
 @media (min-width: 900px) {
   .hero {
-    --hero-h: max(calc(100svh - var(--store-header-h) - 1px - 2 * var(--cjt-space-xl)), calc(5 * var(--cjt-space-xl)));
+    --hero-h: max(calc(100svh - var(--store-header-h) - 2 * var(--cjt-space-xl)), calc(5 * var(--cjt-space-xl)));
     min-height: var(--hero-h);
   }
-  .heroArt { justify-self: end; width: min(100%, calc((var(--hero-h) - var(--cjt-space-xs) - var(--cjt-leading-body) - 2px) * 10 / 11)); }
+  .heroArt { justify-self: end; width: min(100%, calc((var(--hero-h) - var(--cjt-space-xs) - var(--cjt-leading-body)) * 10 / 11)); }
 }
 /* A wide, landscape window is the street itself. The band runs edge to edge and takes the screen
    under the header; the shop stands at full height against the right edge, and the street (the
@@ -89,7 +89,7 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
    the shop for them; anything narrower or squarer keeps the words beside the picture. */
 @media (min-width: 77.5em) and (min-aspect-ratio: 5/3) {
   .heroBand[data-street] {
-    --street-h: max(calc(100svh - var(--store-header-h) - 1px), calc(9 * var(--cjt-space-xl)));
+    --street-h: max(calc(100svh - var(--store-header-h)), calc(9 * var(--cjt-space-xl)));
     --shop-w: calc(var(--street-h) * 10 / 11);
     padding-block: 0;
     overflow: hidden;
@@ -169,15 +169,15 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   .stripItem { scroll-snap-align: start; }
 }
 
-/* Facts: four in a row, a hairline over each. */
+/* Facts: four in a row, set apart by space alone. */
 .facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--cjt-space-md); margin: 0; padding: 0; list-style: none; }
-.fact { display: flex; flex-direction: column; gap: 4px; padding-top: var(--cjt-space-sm); border-top: 1px solid var(--cjt-color-ink); }
+.fact { display: flex; flex-direction: column; gap: 4px; }
 .factTitle { font-weight: var(--cjt-weight-medium); }
 
 /* Media: a box of fixed proportions. A photo fills it, cropped; a stage fills it too, its
    drawing held to the box's real height (100cqh) instead of the stage's drawn height. */
 /* Cream until the photo has loaded, so a slow connection shows its place rather than a hole. */
-.media { display: block; container-type: size; width: 100%; overflow: hidden; background: var(--cjt-color-cream-100); }
+.media { display: block; container-type: size; width: 100%; overflow: hidden; border-radius: var(--cjt-radius-md); background: var(--cjt-color-cream-100); }
 /* A photo answers the finger at once: it sinks a little while its dish or category is pressed. */
 @media (prefers-reduced-motion: no-preference) {
   .media { transition: scale 160ms cubic-bezier(0.2, 0, 0, 1); }
@@ -206,7 +206,7 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 .open { color: inherit; text-decoration: none; touch-action: manipulation; }
 .open::after { content: ''; position: absolute; inset: 0; }
 .open:focus-visible { outline: none; }
-.open:focus-visible::after { outline: 2px solid var(--cjt-color-blue); outline-offset: 2px; }
+.open:focus-visible::after { outline: 2px solid var(--cjt-color-blue); outline-offset: 2px; border-radius: var(--cjt-radius-md); }
 @media (hover: hover) {
   .card:hover .dishName,
   .menuRow:hover .dishName { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -214,11 +214,10 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 
 /* The photo's corner: + in one tap, the count once it is in the bag. It sits over the stretched name. */
 .corner { position: absolute; right: 0; bottom: 0; z-index: 1; }
-/* + is a 32px square set 8px in from the photo's corner; the button's padding is that 8px, so the
-   finger still gets 48px. In the bag it turns cream with an ink hairline: chosen, not shouting. */
-.add { display: block; padding: var(--cjt-space-xs); border: 0; background: none; cursor: pointer; touch-action: manipulation; }
-.addFace { display: grid; place-items: center; width: calc(var(--store-tap) - 2 * var(--cjt-space-xs)); height: calc(var(--store-tap) - 2 * var(--cjt-space-xs)); }
-.addCounted { outline: 1px solid var(--cjt-color-ink); outline-offset: -1px; }
+/* + is a 32px disc set 8px in from the photo's corner, on the same centre as its curve; the
+   button's padding is that 8px, so the finger still gets 48px. In the bag it turns cream. */
+.add { display: block; padding: var(--cjt-space-xs); border: 0; border-radius: var(--radius-full); background: none; cursor: pointer; touch-action: manipulation; }
+.addFace { display: grid; place-items: center; width: calc(var(--store-tap) - 2 * var(--cjt-space-xs)); height: calc(var(--store-tap) - 2 * var(--cjt-space-xs)); border-radius: var(--radius-full); }
 .addCount { font-weight: var(--cjt-weight-medium); font-variant-numeric: tabular-nums; }
 /* The count lands on the corner with a small spring where the finger was. */
 @media (prefers-reduced-motion: no-preference) {
@@ -228,12 +227,12 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   from { scale: 0.6; }
 }
 .add:disabled { cursor: not-allowed; opacity: 0.4; }
-/* Focused, the whole 48px square turns paper under an ink ring, so the ring reads on any photo. */
+/* Focused, the whole 48px disc turns paper under an ink ring, so the ring reads on any photo. */
 .add:focus-visible { outline: 2px solid var(--cjt-color-ink); outline-offset: -2px; background: var(--cjt-color-paper); }
-.soldOut { display: block; padding: var(--cjt-space-xs); }
+.soldOut { display: block; margin: var(--cjt-space-xs); padding: calc(var(--cjt-space-xs) / 2) var(--cjt-space-xs); border-radius: var(--radius-full); }
 
 /* A whole tile that is one link: no underline on the block, a clear focus ring, the name underlines under the pointer. */
-.tileLink { color: inherit; text-decoration: none; }
+.tileLink { border-radius: var(--cjt-radius-md); color: inherit; text-decoration: none; }
 .tileLink:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: var(--cjt-space-xs); }
 @media (hover: hover) {
   .tileLink:hover .tileName { text-decoration: underline; text-underline-offset: 0.2em; }
@@ -243,24 +242,23 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: var(--cjt-leading-caption); }
 
 /* The category rail: sticky under the header, one line that scrolls sideways, the category in
-   view underlined with a heavy ink bar. */
-.rail { position: sticky; top: var(--store-header-h); z-index: 2; border-bottom: 1px solid var(--cjt-color-ink); }
+   view in a cream pill. */
+.rail { position: sticky; top: var(--store-header-h); z-index: 2; }
 .railScroll {
   display: flex;
-  gap: var(--cjt-space-md);
   box-sizing: border-box;
   max-width: var(--cjt-container-sheet);
   height: var(--store-rail-h);
   margin-inline: auto;
-  padding-inline: var(--cjt-space-gutter);
+  padding-inline: calc(var(--cjt-space-gutter) - var(--cjt-space-sm));
   overflow-x: auto;
   scrollbar-width: none;
   white-space: nowrap;
 }
 .railScroll::-webkit-scrollbar { display: none; }
-/* More categories past the edge: a paper square with an arrow at the rail's end, over a hairline;
-   the rail keeps the square's width free at its end so the last category clears it. */
-.railMore { position: absolute; top: 0; right: 0; bottom: 1px; display: grid; place-items: center; width: var(--store-tap); padding: 0; border: 0; border-inline-start: 1px solid var(--cjt-color-ink); background: var(--cjt-color-paper); cursor: pointer; touch-action: manipulation; }
+/* More categories past the edge: an arrow on paper at the rail's end; the rail keeps its width
+   free there so the last category clears it. */
+.railMore { position: absolute; top: 0; right: 0; bottom: 0; display: grid; place-items: center; width: var(--store-tap); padding: 0; border: 0; background: var(--cjt-color-paper); cursor: pointer; touch-action: manipulation; }
 .railScroll::after { content: ''; flex: 0 0 var(--store-tap); }
 /* The square is for the pointer; while the keyboard is in the rail, it steps aside from the links. */
 .rail:focus-within .railMore { display: none; }
@@ -270,16 +268,21 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  border-block: var(--store-heavy) solid transparent;
+  position: relative;
+  isolation: isolate;
+  padding-inline: var(--cjt-space-sm);
   color: inherit;
   text-decoration: none;
   touch-action: manipulation;
 }
-.railLink[aria-current] { border-bottom-color: var(--cjt-color-ink); }
+/* The pill is 36px tall inside the 48px a finger gets. */
+.railLink::before { content: ''; position: absolute; inset: 6px 0; z-index: -1; border-radius: var(--radius-full); }
+.railLink[aria-current]::before { background: var(--cjt-color-cream-400); }
 .railLink[aria-current] * { font-weight: var(--cjt-weight-medium); }
-.railLink:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: calc(-1 * var(--store-heavy) - 2px); }
+.railLink:focus-visible { outline: none; }
+.railLink:focus-visible::before { outline: 2px solid var(--cjt-color-blue); outline-offset: -2px; }
 
-/* The menu: hairline rows, name, description and price beside the photo. Two columns on a wide screen. */
+/* The menu: rows set apart by space, name, description and price beside the photo. Two columns on a wide screen. */
 .menuList {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -293,16 +296,15 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--cjt-space-md);
-  padding-block: var(--cjt-space-md);
-  border-bottom: 1px solid var(--cjt-color-rule);
+  padding-block: var(--cjt-space-sm);
 }
 .menuRow:has(.open:active) .dishName { text-decoration: underline; text-underline-offset: 0.2em; }
 .menuText { display: flex; flex-direction: column; gap: var(--cjt-space-xs); min-width: 0; }
 .menuMedia { position: relative; display: block; width: calc(var(--cjt-space-2xl) + var(--cjt-space-md)); align-self: start; }
 
-/* Hours by day: day and hours on one line, a hairline under each, today in medium. */
+/* Hours by day: day and hours on one line, today in medium. */
 .week { margin: 0; max-width: var(--cjt-measure); }
-.weekRow { display: flex; justify-content: space-between; gap: var(--cjt-space-sm); padding-block: 6px; border-bottom: 1px solid color-mix(in srgb, var(--cjt-color-ink) 15%, transparent); }
+.weekRow { display: flex; justify-content: space-between; gap: var(--cjt-space-sm); padding-block: calc(var(--cjt-space-xs) / 2); }
 .weekRow dd { margin: 0; }
 .weekRow[data-today] * { font-weight: var(--cjt-weight-medium); }
 
@@ -316,8 +318,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 }
 .plainLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
-/* The legal line at the foot: a reversed hairline over it. */
-.legal { margin: 0; padding-top: var(--cjt-space-md); border-top: 1px solid var(--cjt-color-rule-reversed); line-height: var(--cjt-leading-caption); }
+/* The legal line at the foot. */
+.legal { margin: 0; padding-top: var(--cjt-space-md); line-height: var(--cjt-leading-caption); }
 
 @media (max-width: 1199px) {
   .headerInner, .sections { padding-inline: var(--cjt-space-lg); }
@@ -352,8 +354,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 /* Controls stay controls under a long press: no text selection, no link preview. */
 .add, .cta, .stepperButton, .railLink, .bagBarLink, .open { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 
-/* − n +: one hairline frame around three 48px cells, a cell inverted while pressed. */
-.stepper { display: inline-flex; flex-shrink: 0; align-items: center; border: 1px solid var(--cjt-color-ink); }
+/* − n +: one soft pill around three 48px cells, a disc under the finger while pressed. */
+.stepper { display: inline-flex; flex-shrink: 0; align-items: center; border-radius: var(--radius-full); }
 .stepperButton {
   display: grid;
   place-items: center;
@@ -361,7 +363,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   height: var(--store-tap);
   padding: 0;
   border: 0;
-  background: var(--cjt-color-paper);
+  border-radius: var(--radius-full);
+  background: none;
   color: var(--cjt-color-ink);
   font: inherit;
   font-size: var(--cjt-text-subhead);
@@ -374,20 +377,19 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 .stepperButton:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: -2px; }
 .stepperCount { min-width: var(--cjt-space-md); text-align: center; font-variant-numeric: tabular-nums; }
 
-/* The one big action on a screen: a cobalt field, cream words, full width. */
-/* The one big action, as a counter ticket: a cream field with what it does on the left and the
-   amount on the right, then a 48px cobalt square with the arrow. 48px tall, the words regular, the
-   figures medium with RM in small capitals. */
-.cta { display: block; width: 100%; padding: 0; border: 0; background: none; font: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; }
-.ticket { display: flex; min-height: var(--store-tap); }
-.ticketBody { position: relative; display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--cjt-space-sm); min-width: 0; padding: var(--cjt-space-xs) var(--cjt-space-sm); overflow: hidden; }
+/* The one big action: a cream pill with what it does on the left and the amount on the right, then a
+   cobalt disc with the arrow, set 4px inside its end. 48px tall, the words regular, the figures
+   medium with RM in small capitals. */
+.cta { display: block; width: 100%; padding: 0; border: 0; border-radius: var(--radius-full); background: none; font: inherit; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+.ticket { position: relative; display: flex; align-items: center; min-height: var(--store-tap); overflow: hidden; border-radius: var(--cjt-radius-lg); }
+.ticketBody { display: flex; flex: 1 1 auto; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 var(--cjt-space-sm); min-width: 0; padding: var(--cjt-space-xs) var(--cjt-space-sm) var(--cjt-space-xs) var(--cjt-space-md); }
 .ticketLabel { text-align: start; }
-.ticketGo { display: grid; flex-shrink: 0; place-items: center; min-width: var(--store-tap); }
+.ticketGo { --go: calc(var(--store-tap) - var(--cjt-space-xs)); display: grid; flex-shrink: 0; place-items: center; width: var(--go); height: var(--go); margin: calc(var(--cjt-space-xs) / 2); border-radius: var(--radius-full); }
 .amount { font-weight: var(--cjt-weight-medium); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* The header's ticket: 40px, the same parts closer together. */
+/* The header's: 40px, the same parts closer together. */
 .cta[data-compact] .ticket { min-height: var(--cjt-space-lg); }
-.cta[data-compact] .ticketBody { flex-wrap: nowrap; padding-block: 0; white-space: nowrap; }
-.cta[data-compact] .ticketGo { min-width: var(--cjt-space-lg); }
+.cta[data-compact] .ticketBody { flex-wrap: nowrap; padding: 0 var(--cjt-space-xs) 0 var(--cjt-space-sm); white-space: nowrap; }
+.cta[data-compact] .ticketGo { --go: calc(var(--cjt-space-lg) - var(--cjt-space-xs)); }
 .recount { display: inline-block; }
 @media (prefers-reduced-motion: no-preference) {
   .recount { animation: counted 360ms cubic-bezier(0.34, 1.56, 0.64, 1); }
@@ -406,9 +408,9 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 .cta:focus-visible { outline: 2px solid var(--cjt-color-ink); outline-offset: 2px; }
 .cta:disabled:not([data-busy]) { cursor: not-allowed; }
 .cta:disabled:not([data-busy]) .ticket { opacity: 0.4; }
-/* While busy, a cobalt line along the foot of the ticket; the words ("Opening payment…") say the rest. */
+/* While busy, a cobalt line along the foot of the pill; the words ("Opening payment…") say the rest. */
 .cta[data-busy] { cursor: progress; }
-.cta[data-busy] .ticketBody::after {
+.cta[data-busy] .ticket::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -416,8 +418,8 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   background: var(--cjt-color-blue);
 }
 
-/* The bag bar: one cobalt bar pinned to the foot of the screen until the footer, count, View bag, total. */
-.bagBar { position: sticky; bottom: 0; z-index: 2; view-transition-name: store-bar; }
+/* The bag bar: one pill floating at the foot of the screen until the footer, count, View bag, total. */
+.bagBar { position: sticky; bottom: 0; z-index: 2; padding: 0 var(--cjt-space-xs) calc(var(--cjt-space-xs) + env(safe-area-inset-bottom)); view-transition-name: store-bar; }
 /* It rises into place when it first appears, and the idle bar slides out of the way while the page's own button is in sight. */
 .bagBar[data-hidden] { translate: 0 100%; visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
@@ -430,12 +432,13 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 }
 /* Phones only: from 600px up the header holds the bag (BagButton), so it is never shown twice. */
 @media (min-width: 37.5em) { .bagBar { display: none; } }
-/* The bar is the same ticket at the foot of the screen, torn along a dashed ink edge: what is in
-   the bag in small capitals, the soonest pick-up under it, the total, the cobalt square to go. */
-.bagBarField { padding-bottom: env(safe-area-inset-bottom); border-top: 1px dashed var(--cjt-color-ink); }
-.bagBarLink { display: flex; min-height: var(--store-cta-h); color: inherit; text-decoration: none; touch-action: manipulation; }
+/* The bar is the same pill, taller: what is in the bag in small capitals, the soonest pick-up under
+   it, the total, the cobalt disc to go. */
+.bagBarField { overflow: hidden; border-radius: var(--cjt-radius-lg); }
+.bagBarField .ticketGo { --go: var(--store-tap); }
+.bagBarLink { display: flex; align-items: center; min-height: var(--store-cta-h); color: inherit; text-decoration: none; touch-action: manipulation; }
 .bagBarLink:focus-visible { outline: none; }
-.bagBarLink:focus-visible .bagBarBody { outline: 2px solid var(--cjt-color-ink); outline-offset: -4px; }
+.bagBarLink:focus-visible .bagBarBody { outline: 2px solid var(--cjt-color-ink); outline-offset: -4px; border-radius: var(--cjt-radius-lg); }
 .bagBarBody {
   display: flex;
   flex: 1 1 auto;
@@ -445,22 +448,22 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   gap: 0 var(--cjt-space-sm);
   box-sizing: border-box;
   min-width: 0;
-  padding: var(--cjt-space-xs) var(--cjt-space-md) var(--cjt-space-xs) var(--cjt-space-gutter);
+  padding: var(--cjt-space-xs) var(--cjt-space-sm) var(--cjt-space-xs) var(--cjt-space-md);
 }
 .bagBarLabel { display: flex; flex-direction: column; gap: calc(var(--cjt-space-xs) / 2); min-width: 0; }
 /* A change in the count lands softly where the eye is, so an add made far from the bar is still seen. */
 @media (prefers-reduced-motion: no-preference) {
   .bagBarTitle { animation: arrive 240ms ease-out; }
 }
-@media (max-width: 1199px) { .bagBarBody { padding-left: var(--cjt-space-lg); } .railScroll { padding-inline: var(--cjt-space-lg); } }
-@media (max-width: 899px) { .bagBarBody { padding-left: var(--cjt-space-sm); } .railScroll { padding-inline: var(--cjt-space-sm); } }
+@media (max-width: 1199px) { .railScroll { padding-inline: calc(var(--cjt-space-lg) - var(--cjt-space-sm)); } }
+@media (max-width: 899px) { .railScroll { padding-inline: var(--cjt-space-xs); } }
 
-/* The dish sheet: the photo edge to edge, the words, then the quantity and the action held at its foot. */
+/* The dish sheet: the photo set just inside its edges, the words, then the quantity and the action held at its foot. */
 .sheet { display: flex; flex-direction: column; }
-.sheetPhoto { display: block; width: 100%; aspect-ratio: 4 / 3; max-height: 45svh; object-fit: cover; }
+.sheetPhoto { display: block; box-sizing: border-box; width: calc(100% - 2 * var(--cjt-space-xs)); margin-inline: var(--cjt-space-xs); border-radius: var(--cjt-radius-md); aspect-ratio: 4 / 3; max-height: 45svh; object-fit: cover; }
 .sheetBody > p { max-width: var(--cjt-measure); }
 @media (max-height: 30em) and (orientation: landscape) { .sheetPhoto { display: none; } }
-.sheetBody { display: flex; flex-direction: column; gap: var(--cjt-space-xs); padding: var(--cjt-space-md) var(--cjt-space-sm) var(--cjt-space-md); }
+.sheetBody { display: flex; flex-direction: column; gap: var(--cjt-space-xs); padding: var(--cjt-space-md); }
 .sheetName { font-weight: var(--cjt-weight-medium); }
 .sheetPrice { font-weight: var(--cjt-weight-medium); font-variant-numeric: tabular-nums; }
 .sheetFoot {
@@ -472,7 +475,6 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   gap: var(--cjt-space-sm);
   padding: var(--cjt-space-sm);
   padding-bottom: calc(var(--cjt-space-sm) + env(safe-area-inset-bottom));
-  border-top: 1px solid var(--cjt-color-ink);
   background: var(--cjt-color-paper);
 }
 .sheetFoot > .cta { flex: 1 1 calc(var(--cjt-space-2xl) + var(--cjt-space-lg)); min-width: 0; }
@@ -493,7 +495,7 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
   .dish { grid-template-columns: minmax(0, 1fr); gap: var(--cjt-space-sm); margin-inline: calc(-1 * var(--cjt-space-sm)); margin-block-start: calc(-1 * var(--cjt-space-lg)); }
   .dishText { padding-inline: var(--cjt-space-sm); }
   .dishMedia { aspect-ratio: 3 / 2; }
-  .dishMedia > .media { height: 100%; }
+  .dishMedia > .media { height: 100%; border-radius: 0 0 var(--cjt-radius-lg) var(--cjt-radius-lg); }
 }
 
 /* Focus mode's way back to the menu. */
@@ -520,38 +522,39 @@ html:has(.rail) { scroll-padding-top: calc(var(--store-header-h) + var(--store-r
 }
 
 /* The last order: a card that rises from the foot of the screen, never over the page's middle.
-   Paper in an ink hairline, the dishes' photos stacked like plates, and the ticket as its stub,
-   torn off along a dashed edge. On a phone it spans the screen above the foot bar; wider, it sits
-   in the corner. */
+   A pale cobalt field, so it stands off both the page and the cream without an outline, the dishes'
+   photos as a row of plates, and its action. On a phone it spans the screen above the foot bar;
+   wider, it sits in the corner. */
 .lastCard {
   position: fixed;
-  right: var(--cjt-space-sm);
-  bottom: calc(var(--cjt-space-sm) + env(safe-area-inset-bottom));
-  left: var(--cjt-space-sm);
+  right: var(--cjt-space-xs);
+  bottom: calc(var(--cjt-space-xs) + env(safe-area-inset-bottom));
+  left: var(--cjt-space-xs);
   z-index: 3;
   display: flex;
   flex-direction: column;
   max-height: calc(100svh - var(--store-header-h) - var(--foot-bar, 0px) - 2 * var(--cjt-space-md));
-  border: 1px solid var(--cjt-color-ink);
+  overflow: hidden;
+  border-radius: var(--cjt-radius-lg);
   touch-action: none;
   -webkit-user-select: none;
   user-select: none;
 }
-.lastCardHead { display: flex; align-items: center; justify-content: space-between; padding-inline-start: var(--cjt-space-sm); }
+.lastCardHead { display: flex; align-items: center; justify-content: space-between; padding: calc(var(--cjt-space-xs) / 2) calc(var(--cjt-space-xs) / 2) 0 var(--cjt-space-md); }
 .lastCardClose { display: grid; place-items: center; width: var(--store-tap); height: var(--store-tap); padding: 0; border: 0; background: none; color: var(--cjt-color-ink); cursor: pointer; touch-action: manipulation; }
-.lastCardClose:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: -4px; }
-.lastCardBody { display: flex; flex: 1 1 auto; align-items: center; gap: var(--cjt-space-sm); min-height: 0; padding: 0 var(--cjt-space-sm) var(--cjt-space-sm); overflow-y: auto; touch-action: pan-y; }
+.lastCardClose:focus-visible { outline: 2px solid var(--cjt-color-blue); outline-offset: -4px; border-radius: var(--radius-full); }
+.lastCardBody { display: flex; flex: 1 1 auto; align-items: center; gap: var(--cjt-space-sm); min-height: 0; padding: 0 var(--cjt-space-md) var(--cjt-space-sm); overflow-y: auto; touch-action: pan-y; }
 /* At the page's end the footer keeps clear of the card, so its last links are never under it. */
 html:has(.lastCard) footer { padding-block-end: calc(var(--foot-card, 0px) + var(--foot-bar, 0px) + var(--cjt-space-xl)); }
 .lastCardText { display: flex; flex: 1 1 auto; flex-direction: column; gap: calc(var(--cjt-space-xs) / 2); min-width: 0; }
 .lastCardTitle { font-weight: var(--cjt-weight-medium); }
 /* The order page's steps, small: a bar per step, ink once reached. */
 .lastCardSteps { display: grid; grid-auto-columns: 1fr; grid-auto-flow: column; gap: calc(var(--cjt-space-xs) / 2); margin-top: calc(var(--cjt-space-xs) / 2); }
-.lastCardSteps > span { height: 2px; background: var(--cjt-color-rule); }
-.lastCardSteps > span[data-done] { background: var(--cjt-color-ink); }
-.lastCard > .cta { border-top: 1px dashed var(--cjt-color-ink); }
+.lastCardSteps > span { height: var(--store-heavy); border-radius: var(--radius-full); background: var(--cjt-color-paper); }
+.lastCardSteps > span[data-done] { background: var(--cjt-color-blue); }
+.lastCard > .cta { width: auto; margin: 0 var(--cjt-space-xs) var(--cjt-space-xs); }
 .plates { display: flex; flex-shrink: 0; }
-.plate { display: block; width: var(--cjt-space-lg); height: var(--cjt-space-lg); object-fit: cover; outline: 2px solid var(--cjt-color-paper); background: var(--cjt-color-cream-400); }
+.plate { display: block; width: var(--cjt-space-lg); height: var(--cjt-space-lg); object-fit: cover; border-radius: var(--radius-full); outline: 2px solid var(--cjt-color-blue-100); background: var(--cjt-color-cream-400); }
 .plate + .plate { margin-inline-start: calc(-1 * var(--cjt-space-sm)); }
 .plate:nth-child(1) { z-index: 3; }
 .plate:nth-child(2) { z-index: 2; }
@@ -560,7 +563,7 @@ html:has(.lastCard) footer { padding-block-end: calc(var(--foot-card, 0px) + var
    Order for pick-up, and it rises above the bag bar, which keeps the bag's total in sight. */
 html:has(.lastCard) .bagBar[data-idle] { translate: 0 100%; visibility: hidden; }
 @media (max-width: 37.49em) {
-  html:has(.bagBar:not([data-idle])) .lastCard { bottom: calc(var(--store-cta-h) + var(--cjt-space-sm) + env(safe-area-inset-bottom)); }
+  html:has(.bagBar:not([data-idle])) .lastCard { bottom: calc(var(--foot-bar, calc(var(--store-cta-h) + var(--cjt-space-xs))) + var(--cjt-space-xs)); }
 }
 @media (min-width: 37.5em) {
   .lastCard { left: auto; width: calc(4 * var(--cjt-space-2xl)); right: var(--cjt-space-md); bottom: var(--cjt-space-md); }

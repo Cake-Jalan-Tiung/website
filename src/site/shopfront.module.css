@@ -8,7 +8,7 @@
   position: relative;
   display: grid;
   overflow: hidden;
-  border: 1px solid var(--cjt-color-ink);
+  border-radius: var(--cjt-radius-lg);
   background: var(--cjt-color-cream-100);
 }
 .outside, .inside { grid-area: 1 / 1; min-width: 0; }
@@ -130,7 +130,7 @@
    under the door. The street is clipped only while it falls away going in, and until it is back. */
 @media (min-width: 77.5em) and (min-aspect-ratio: 5/3) {
   .shopfront { position: relative; height: 100%; }
-  .scene { border: 0; overflow: visible; transition: overflow 0s linear 750ms; transition-behavior: allow-discrete; }
+  .scene { border-radius: 0; overflow: visible; transition: overflow 0s linear 750ms; transition-behavior: allow-discrete; }
   .scene[data-inside] { overflow: hidden; transition-delay: 0s; }
   .street { overflow: visible; }
   .hint { position: absolute; bottom: 3%; left: 50%; }

@@ -65,6 +65,12 @@ export const layout = {
   section: space['3xl'],
 } as const;
 
+/**
+ * Corners in px, the storefront's own (the owner's choice, 23 Dec 2026; Paper draws none). `md` is a
+ * photo's: a 32px round + set 8px in from it shares its centre. Controls are full pills.
+ */
+export const radius = {sm: 12, md: 24, lg: 32} as const;
+
 /** Stroke weights of the drawn marks at their Paper size, in px. */
 export const stroke = {contour: 7, limb: 5, texture: 3.5} as const;
 
@@ -106,6 +112,7 @@ export const cssTokens: Record<string, string> = {
   ...named('tracking', tracking, em),
   ...typeTokens,
   ...named('space', space, px),
+  ...named('radius', radius, px),
   '--cjt-space-gutter': px(layout.gutter),
   '--cjt-space-section': px(layout.section),
   '--cjt-measure': px(layout.measure),
