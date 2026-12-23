@@ -1,2 +1,6 @@
 # Its own workspace root: the shop's install and lockfile stay untouched.
 packages: []
+# Fixed versions of what build tools ask for in old ones. Drop a line once the tool asks for the fix itself.
+overrides:
+  '@esbuild-kit/core-utils>esbuild': ^0.25.12
+  'htmlparser2>domutils': ^4.1.2
