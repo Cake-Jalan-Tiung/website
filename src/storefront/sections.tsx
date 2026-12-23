@@ -183,7 +183,7 @@ export function Hero({title, art, store, visual, street}: {title: string; art: D
   );
 }
 
-/** Short true facts in a row, each over a hairline. */
+/** Short true facts in a row. */
 export function Facts({facts}: {facts: Storefront['facts']}) {
   return (
     <ul className={s.facts}>
@@ -379,8 +379,8 @@ export function CategoryRail({categories}: {categories: readonly Pick<Category, 
           </a>
         ))}
       </span>
-      {/* While more categories wait past the edge, a square at the end says so and moves the rail on.
-          The keyboard reaches every category through its own link, so the square is for the pointer only. */}
+      {/* While more categories wait past the edge, an arrow at the end says so and moves the rail on.
+          The keyboard reaches every category through its own link, so the arrow is for the pointer only. */}
       {more ? (
         <button type="button" className={s.railMore} tabIndex={-1} aria-hidden onClick={() => rail.current?.scrollBy({left: rail.current.clientWidth * 0.7})}>
           <Type role="subhead">→</Type>
@@ -390,7 +390,7 @@ export function CategoryRail({categories}: {categories: readonly Pick<Category, 
   );
 }
 
-/** A category's dishes as hairline rows: name, two lines of description and price, beside the photo with + on its corner. */
+/** A category's dishes as rows: name, two lines of description and price, beside the photo with + on its corner. */
 export function MenuList({dishes, store}: {dishes: readonly Dish[]; store: Storefront}) {
   return (
     <ul className={s.menuList}>

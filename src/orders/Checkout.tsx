@@ -148,7 +148,7 @@ function AddOns({lines}: {lines: readonly CartLine[]}) {
   );
 }
 
-/** A numbered step: its number and title over an ink rule. */
+/** A numbered step: its number and title. */
 function Step({n, id, title, aside, children}: {n: number; id: string; title: string; aside?: ReactNode; children: ReactNode}) {
   return (
     <section className={s.step} aria-labelledby={id}>
@@ -400,7 +400,7 @@ export function Checkout() {
     <Shell>
       <Type role="head" as="h1">Checkout</Type>
       <div className={s.layout}>
-        <aside className={s.summary} aria-labelledby="bag">
+        <Field as="aside" colour="cream-100" className={s.summary} aria-labelledby="bag">
           <span className={s.stepHead}>
             <Type role="subhead" as="h2" id="bag" className={s.stepTitle}>Your bag</Type>
             <Type role="body" ink="secondary" className={s.money}>{counted(itemCount, 'item', 'items')}</Type>
@@ -432,7 +432,7 @@ export function Checkout() {
           ) : null}
           <OrderTotal totalSen={shownTotal === undefined ? undefined : shownTotal + feeSen} />
           <Link href={storefront.menu.href}>Add more from the menu</Link>
-        </aside>
+        </Field>
 
         <form className={s.form} onSubmit={(event) => { event.preventDefault(); void pay(); }} noValidate>
           <Step n={1} id="when" title={offer ? 'Pick-up or delivery' : 'Pick-up'}>

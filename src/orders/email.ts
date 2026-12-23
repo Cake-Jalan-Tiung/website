@@ -2,7 +2,7 @@
 // Then, for pick-up, a note once it is ready, which brings them back to the order's page to say
 // "I'm here"; for a delivery, a note once the rider has it, which points to the order page and its map link on that
 // page. Pure: the sender, the claims and the retries live in notify.server.ts.
-import {color, space, tracking, typeScale, weight, type TypeRole} from '../system/tokens';
+import {color, radius, space, tracking, typeScale, weight, type TypeRole} from '../system/tokens';
 import {formatShopDateTime} from '../storefront/hours';
 import type {Storefront} from '../storefront/model';
 import {DELIVERY_COPY, arrivesAt, formatDistance, type DeliveryState} from '../delivery/model';
@@ -121,7 +121,6 @@ type Face = keyof typeof FONTS;
 const MONO_CAPS_TRACKING = 0.08;
 /** The card is the site's reading measure with room either side. */
 const CARD = 600;
-const RULE = 3;
 
 /** A type role from the site's scale, written inline: mail apps drop most stylesheets. Labels are always mono. */
 function type(role: TypeRole, ink: string = color.ink, face: Face = role === 'label' ? 'mono' : 'sans') {
@@ -145,10 +144,10 @@ function type(role: TypeRole, ink: string = color.ink, face: Face = role === 'la
 const image = (origin: string, art: (typeof ART)[keyof typeof ART]) =>
   `<img src="${escape(origin + art.src)}" width="${art.width}" height="${art.height}" alt="${escape(art.alt)}" style="display: block; border: 0; width: ${art.width}px; height: auto;">`;
 
-/** A section under the site's thick ink rule, with its spaced-capitals label. */
+/** A section with its spaced-capitals label, set apart by space as on the site. */
 const section = (label: string, body: string) =>
   `<tr><td class="px" style="padding: 0 ${space.lg}px ${space.lg}px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top: ${RULE}px solid ${color.ink};"><tr><td style="padding-top: ${space.sm}px;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td>
 <p style="margin: 0 0 ${space.xs}px; ${type('label', color.muted)}">${escape(label)}</p>
 ${body}
 </td></tr></table>
@@ -213,7 +212,7 @@ export function orderEmail(kind: OrderEmailKind, order: EmailOrder, store: Store
 </tr></table>`
     : heading;
 
-  const cell = `padding: ${space.xs}px 0; border-bottom: 1px solid ${color.rule}; ${type('body')}`;
+  const cell = `padding: ${space.xs}px 0; ${type('body')}`;
   const receipt = page.receipt
     ? section(
         'Your order',
@@ -222,7 +221,7 @@ ${lines.map((line) => `<tr><td style="${cell}">${escape(line.label)}</td><td ali
 <tr><td style="padding-top: ${space.sm}px; ${type('body')} font-weight: ${weight.medium};">Total</td><td align="right" style="padding-top: ${space.sm}px; white-space: nowrap; ${type('subhead', color.ink, 'mono')} font-weight: ${weight.medium};">${formatRM(order.totalSen)}</td></tr>
 </table>
 ${paid ? `<p style="margin: ${space.xs}px 0 0; ${type('caption', color.muted, 'mono')}">${escape(paid)}</p>` : ''}
-${note ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top: ${space.md}px;"><tr><td style="padding: ${space.sm}px; background: ${color['cream-100']};">
+${note ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top: ${space.md}px;"><tr><td style="padding: ${space.sm}px; background: ${color['cream-100']}; border-radius: ${radius.md}px;">
 <p style="margin: 0 0 ${space.xs}px; ${type('label', color.muted)}">Your note</p>
 <p style="margin: 0; ${type('body')}">${escape(note)}</p>
 </td></tr></table>` : ''}`,
@@ -252,7 +251,7 @@ ${note ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0
 <div style="display: none; max-height: 0; overflow: hidden; mso-hide: all;">${escape(page.lead(firstName))} Order ${code}${when ? `, ${escape(when)}` : ''}.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background: ${color['cream-100']};">
 <tr><td class="frame" align="center" style="padding: ${space.lg}px ${space.sm}px;">
-<table role="presentation" width="${CARD}" cellpadding="0" cellspacing="0" style="width: 100%; max-width: ${CARD}px; background: ${color.paper}; font-family: ${FONTS.sans}; ${type('body')}">
+<table role="presentation" width="${CARD}" cellpadding="0" cellspacing="0" style="width: 100%; max-width: ${CARD}px; background: ${color.paper}; border-radius: ${radius.lg}px; font-family: ${FONTS.sans}; ${type('body')}">
 
 <tr><td class="px" align="center" style="padding: ${space.md}px ${space.lg}px 0; background: ${color['cream-100']};">
 <a href="${escape(origin)}" style="text-decoration: none;">${image(origin, ART.lockup)}</a>
@@ -279,14 +278,14 @@ ${order.delivery
 ${receipt}
 
 <tr><td class="px" style="padding: 0 ${space.lg}px ${space.lg}px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background: ${color.blue};">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="background: ${color.blue}; border-radius: ${radius.lg}px;">
 <a href="${escape(link)}" style="display: block; padding: ${space.sm}px; ${type('body', color.paper)} font-weight: ${weight.medium}; text-decoration: none; text-align: center;">${escape(page.action)}</a>
 </td></tr></table>
 <p style="margin: ${space.sm}px 0 0; ${type('body')}">${escape(page.after(order))}</p>
 <p style="margin: ${space.xs}px 0 0; ${type('caption', color.muted)}">Questions? Call <a href="${escape(store.phone.href)}" style="color: ${color.blue}; text-decoration: none;">${escape(store.phone.display)}</a>.</p>
 </td></tr>
 
-<tr><td class="px" style="padding: ${space.md}px ${space.lg}px ${space.lg}px; border-top: 1px solid ${color.rule};">
+<tr><td class="px" style="padding: ${space.md}px ${space.lg}px ${space.lg}px;">
 <table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td valign="middle" style="padding-right: ${space.sm}px;">${image(origin, ART.icon)}</td>
 <td valign="middle">

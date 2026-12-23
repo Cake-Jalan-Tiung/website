@@ -12,14 +12,15 @@ const isGround = (colour: ColorName): colour is Ground => colour in legalText;
 
 type FieldProps = Omit<HTMLAttributes<HTMLElement>, 'color'> & {
   colour: ColorName;
-  as?: 'div' | 'span' | 'section' | 'article' | 'header' | 'footer' | 'nav';
+  as?: 'div' | 'span' | 'section' | 'article' | 'header' | 'footer' | 'nav' | 'aside';
   /** Paper is outlined unless told otherwise, or it would vanish on the page. */
   outlined?: boolean;
   ref?: RefCallback<HTMLElement>;
 };
 
 /**
- * A flat field of one brand colour: no border, no shadow, no radius (Grammar sheet 05).
+ * A flat field of one brand colour: no border, no shadow (Grammar sheet 05). Its corners are square
+ * unless its own class rounds them, as the storefront's do.
  * Everything that paints a colour is one of these, so what sits inside can ask which
  * ground it is on.
  */

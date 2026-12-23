@@ -20,11 +20,6 @@
       "mode": "light"
     },
     {
-      "thing": "corners",
-      "value": "square",
-      "source": "dial"
-    },
-    {
       "thing": "text-size",
       "value": "large",
       "source": "dial"
@@ -189,32 +184,9 @@
       "when": "variant:secondary"
     },
     {
-      "thing": "box-shadow",
-      "value": "inset 0 0 0 1px var(--color-accent)",
-      "source": "property",
-      "on": "button",
-      "when": "variant:secondary"
-    },
-    {
       "thing": "--color-accent-muted",
       "value": "#DADEFF",
       "source": "token",
-      "mode": "light"
-    },
-    {
-      "thing": "--color-border-emphasized",
-      "value": "#111111",
-      "source": "token",
-      "on": "text-input",
-      "only": true,
-      "mode": "light"
-    },
-    {
-      "thing": "--color-border-emphasized",
-      "value": "#111111",
-      "source": "token",
-      "on": "text-area",
-      "only": true,
       "mode": "light"
     },
     {
@@ -258,6 +230,74 @@
       "value": "44px",
       "source": "token",
       "on": "inputs"
+    },
+    {
+      "thing": "corners",
+      "value": "large",
+      "source": "dial"
+    },
+    {
+      "thing": "border-radius",
+      "value": "9999px",
+      "source": "property",
+      "on": "button"
+    },
+    {
+      "thing": "background-color",
+      "value": "#EFF1FF",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary",
+      "mode": "light"
+    },
+    {
+      "thing": "box-shadow",
+      "value": "none",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary"
+    },
+    {
+      "thing": "--color-border-emphasized",
+      "value": "#767676",
+      "source": "token",
+      "on": "text-input",
+      "only": true,
+      "mode": "light"
+    },
+    {
+      "thing": "--color-border-emphasized",
+      "value": "#767676",
+      "source": "token",
+      "on": "text-area",
+      "only": true,
+      "mode": "light"
+    },
+    {
+      "thing": "border-radius",
+      "value": "32px",
+      "source": "property",
+      "on": "bottom-sheet"
+    },
+    {
+      "thing": "border-width",
+      "value": "0px",
+      "source": "property",
+      "on": "bottom-sheet"
+    },
+    {
+      "thing": "padding-inline",
+      "value": "20px",
+      "source": "property",
+      "on": "button",
+      "when": "variant:primary"
+    },
+    {
+      "thing": "padding-inline",
+      "value": "20px",
+      "source": "property",
+      "on": "button",
+      "when": "variant:secondary"
     }
   ],
   "lifted": [],

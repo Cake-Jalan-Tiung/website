@@ -1,4 +1,4 @@
-// The counter: the dishes that have a drawing, set out as a menu in a hairline grid. Each cell
+// The counter: the dishes that have a drawing, set out as a menu on soft paper tiles. Each one
 // is the dish's drawing with + on its corner, its name (which opens it) and its price; the last
 // cell leads to the full menu. The drawings arrive one after another, their pink marks (steam,
 // crumbs) last, then rest; under a pointer each lifts and breathes again. Under reduced motion
@@ -38,7 +38,7 @@ export function Counter({dishes, more}: {dishes: readonly Dish[]; more?: Action}
       {more ? (
         <li className={c.cell} data-more="">
           <StoreLink href={more.href} className={c.more}>
-            <Field as="span" colour="ink" outlined={false} className={c.moreFace}>
+            <Field as="span" colour="blue" outlined={false} className={c.moreFace}>
               <Type role="subhead">Full menu →</Type>
             </Field>
           </StoreLink>

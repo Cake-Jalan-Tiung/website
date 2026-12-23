@@ -132,7 +132,7 @@ function Card({id, ready, eyebrow, ids, children, action}: {id: string; ready: b
     <Field
       ref={cardHeight}
       as="section"
-      colour="paper"
+      colour="blue-100"
       outlined={false}
       aria-label="Your last order"
       className={s.lastCard}
