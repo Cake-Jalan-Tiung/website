@@ -77,7 +77,8 @@ function PayrollPage() {
           payroll.canReopen && <Button label="Reopen" isLoading={isBusy} onClick={() => ask(`Reopen ${formatMonth(month)}?`, 'Its payslips are withdrawn until you finalise again. If wages or contributions were already paid, check the new figures against them.', 'Reopen', () => reopenPayroll({data: {id}}), 'It’s a draft again')} />
         )
       }>
-      {notices.map(({level, text}) => <Banner key={text} status={level === 'stop' ? 'error' : 'warning'} title={text} />)}
+      <Notices title="This can’t be finalised yet" status="error" lines={notices.filter(({level}) => level === 'stop')} />
+      <Notices title={isDraft ? 'Check before you finalise' : 'Check these figures'} status="warning" lines={notices.filter(({level}) => level === 'check')} />
       <Grid columns={{minWidth: 160, max: 4}} gap={3}>
         <Figure label="Net pay to staff" value={totals.net} />
         <Figure label="EPF to pay" value={totals.epfEmployee + totals.epfEmployer} />
@@ -114,6 +115,12 @@ function Figure({label, value}: {label: string; value: Sen}) {
       </VStack>
     </Card>
   );
+}
+
+/** One banner for everything of a kind, so two never stack. */
+function Notices({title, status, lines}: {title: string; status: 'error' | 'warning'; lines: PayrollView['notices']}) {
+  if (lines.length === 0) return null;
+  return <Banner status={status} title={title} description={<VStack gap={1}>{lines.map(({text}) => <Text key={text} color="inherit">{text}</Text>)}</VStack>} />;
 }
 
 function LookAt({entries}: {entries: Entry[]}) {

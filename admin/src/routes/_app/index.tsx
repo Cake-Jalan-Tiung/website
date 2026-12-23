@@ -52,7 +52,7 @@ type Team = NonNullable<Home['team']>;
 type Task = {key: string; title: string; detail: string; href: string; action: string; late?: string};
 
 /** Most pressing first: what is late, then people waiting on an answer, then what is due next. */
-function tasksFrom(due: Home['due'], {pendingLeave, undecidedOvertime}: Team, today: string): Task[] {
+function tasksFrom(due: Home['due'], {pendingLeave, overtime}: Team, today: string): Task[] {
   const dated = due.map(({day, title, href, action, isLate}) => {
     const days = daysBetween(day, today);
     return {key: `${day}${title}`, title, detail: isLate ? `Was due ${formatDay(day)}` : `By ${formatDay(day)} · ${fromToday(day, today).toLowerCase()}`, href, action, late: isLate ? `${days} ${days === 1 ? 'day' : 'days'} late` : undefined};
@@ -60,7 +60,7 @@ function tasksFrom(due: Home['due'], {pendingLeave, undecidedOvertime}: Team, to
   return [
     ...dated.filter(({late}) => late),
     ...(pendingLeave > 0 ? [{key: 'leave', title: pendingLeave === 1 ? 'One leave request to decide' : `${pendingLeave} leave requests to decide`, detail: 'They are waiting for your answer', href: '/leave', action: 'Open leave'}] : []),
-    ...(undecidedOvertime > 0 ? [{key: 'overtime', title: undecidedOvertime === 1 ? 'Overtime to decide for one person' : `Overtime to decide on ${undecidedOvertime} timesheets`, detail: 'It isn’t paid until you decide', href: '/attendance', action: 'Open attendance'}] : []),
+    ...overtime.map(({month, people}) => ({key: `overtime${month}`, title: people === 1 ? 'Overtime to decide for one person' : `Overtime to decide for ${people} people`, detail: `${formatMonth(month)} · it isn’t paid until you decide`, href: `/attendance?month=${month}`, action: 'Open attendance'})),
     ...dated.filter(({late}) => !late),
   ];
 }

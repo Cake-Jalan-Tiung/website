@@ -1,6 +1,7 @@
 import {beforeEach, expect, it} from 'vitest';
 import {PDFDocument} from 'pdf-lib';
 import {clockIn, countUndecided, decideOvertime, saveShift} from '../src/attendance/attendance.server';
+import {readHome} from '../src/home/home.server';
 import {instantAt} from '../src/lib/dates';
 import {addPayrollItem, discardPayroll, finalisePayroll, listPayrolls, readMyPay, readPayroll, readPayslip, readPayslipById, reopenPayroll, setPayOn, startPayroll} from '../src/payroll/payroll.server';
 import {payslipPdf} from '../src/payroll/payslip-pdf';
@@ -165,9 +166,13 @@ it('draws a payslip as a PDF, for its owner only', async () => {
 
 it('asks for no overtime decision in a month that is final', async () => {
   await saveShift(world.manager.as(february), {id: null, employeeId: world.ben.id, day: '2027-01-06', from: '08:00', to: '18:00', breakMinutes: 60, note: 'Forgot'});
-  expect(await countUndecided(boss(), ['2027-01'])).toBe(1);
+  expect(await countUndecided(boss(), '2027-01')).toBe(1);
+  // Home sends you to the month it is in, not to the one on now.
+  const {team} = await readHome(boss());
+  expect(team?.overtime).toEqual([{month: '2027-01', people: 1}]);
   await finalise(await startPayroll(boss(), '2027-01'));
-  expect(await countUndecided(boss(), ['2027-01'])).toBe(0);
+  expect(await countUndecided(boss(), '2027-01')).toBe(0);
+  expect((await readHome(boss())).team?.overtime).toEqual([]);
 });
 
 it('warns when a payroll starts partway through the year with no earlier pay entered', async () => {

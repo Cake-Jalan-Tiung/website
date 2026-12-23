@@ -41,7 +41,7 @@ export function AskDialog({kinds, today, onClose}: {kinds: Kind[]; today: string
       <DayInput label="First day" value={from} onChange={(day) => { if (!day) return; set('from', day); if (to < day) set('to', day); }} />
       <DayInput label="Last day" value={to} min={from} onChange={(day) => day && set('to', day)} />
       {from === to && <Choice label="How much of the day" options={PARTS} {...bind('part')} />}
-      {plan && <Banner status={plan.problem ? 'warning' : 'info'} title={plan.problem ?? `This takes ${formatHalves(plan.halves)}${plan.left === null ? '' : `, and leaves you ${formatHalves(plan.left)}`}.`} />}
+      {plan && <Banner status={plan.problem ? 'warning' : 'info'} role={plan.problem ? 'alert' : undefined} title={plan.problem ?? `This takes ${formatHalves(plan.halves)}${plan.left === null ? '' : `, and leaves you ${formatHalves(plan.left)}`}.`} />}
       {kind?.needsPaper && <PaperInput value={paper} onChange={setPaper} isOptional />}
       <TextArea label="Note for your manager" isOptional rows={2} {...bind('reason')} />
     </FormDialog>
