@@ -154,9 +154,9 @@ describe('notifyOrder', () => {
   });
 });
 
-describe('orderEmail', () => {
-  const receipt = orderEmail('paid', order('paid'), storefront, 'https://cakejalantiung.app');
-  const ready = orderEmail('ready', order('ready'), storefront, 'https://cakejalantiung.app');
+describe('orderEmail', async () => {
+  const receipt = await orderEmail('paid', order('paid'), storefront, 'https://cakejalantiung.app');
+  const ready = await orderEmail('ready', order('ready'), storefront, 'https://cakejalantiung.app');
 
   it('lists what was bought on the receipt, and links to the order', () => {
     expect(receipt.text).toContain('2 × Croissant  RM 18.00');
@@ -192,6 +192,15 @@ describe('orderEmail', () => {
     expect(receipt.html).toContain("url('https://cakejalantiung.app/email/PaperMono-Regular.woff2')");
   });
 
+  it('shows each dish’s photo on the receipt, and the bird for a dish without one', async () => {
+    expect(receipt.html).toContain('src="https://cakejalantiung.app/email/dishes/croissant.jpg"');
+    expect(receipt.html).toContain('2 × RM\u00a09.00');
+    expect(receipt.html).not.toContain('tiung-icon-cream');
+    const plain = await orderEmail('paid', order('paid', {items: [{dishId: 'no-photo', name: 'New Bun', unitSen: 900, quantity: 1}]}), storefront, 'https://cakejalantiung.app');
+    expect(plain.html).not.toContain('/email/dishes/');
+    expect(plain.html).toContain('src="https://cakejalantiung.app/email/tiung-icon-cream.png"');
+  });
+
   it('names the registered company on both emails', () => {
     for (const email of [receipt, ready]) {
       expect(email.html).toContain('CJT Bakery Sdn. Bhd.');
@@ -205,9 +214,9 @@ describe('orderEmail', () => {
   });
 });
 
-describe('orderEmail for a delivery', () => {
-  const receipt = orderEmail('paid', delivered('paid', 'waiting'), store, 'https://cakejalantiung.app');
-  const onTheWay = orderEmail('on_the_way', delivered('collected', 'on_the_way'), store, 'https://cakejalantiung.app');
+describe('orderEmail for a delivery', async () => {
+  const receipt = await orderEmail('paid', delivered('paid', 'waiting'), store, 'https://cakejalantiung.app');
+  const onTheWay = await orderEmail('on_the_way', delivered('collected', 'on_the_way'), store, 'https://cakejalantiung.app');
 
   it('gives the receipt the arrival and the street in place of the counter, and the subject only the arrival', () => {
     expect(receipt.subject).toBe('Receipt for order K3F9QA · arrives about Fri 27 Nov, 2:44pm');

@@ -69,7 +69,7 @@ export async function notifyOrder(id: string, deps: NotifyDeps): Promise<void> {
       const attachments = ORDER_EMAILS[kind].page.receipt && attempt === 1 ? await receiptAttachment(order, deps) : [];
       let failure: unknown = null;
       try {
-        await deps.send(order.email, {...orderEmail(kind, order, deps.store, deps.origin, attachments.length > 0), attachments});
+        await deps.send(order.email, {...(await orderEmail(kind, order, deps.store, deps.origin, attachments.length > 0)), attachments});
       } catch (error) {
         failure = error ?? 'unknown error';
       }
