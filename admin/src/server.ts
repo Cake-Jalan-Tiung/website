@@ -14,7 +14,9 @@ const HEADERS: Record<string, string> = {
 };
 
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
+    // The zone still answers plain HTTP. Codes and sessions never travel over it.
+    if (request.url.startsWith('http:') && env.SITE_URL.startsWith('https:')) return Response.redirect(request.url.replace('http:', 'https:'), 308);
     const response = await app.fetch(request);
     const secured = new Response(response.body, response);
     for (const [name, value] of Object.entries(HEADERS)) secured.headers.set(name, value);
