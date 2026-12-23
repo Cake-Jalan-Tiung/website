@@ -5,6 +5,8 @@
 // until then it waits on every browsing page without rising again.
 import {useEffect, useRef, useState, type PointerEvent, type ReactNode} from 'react';
 import {useRouter} from '@tanstack/react-router';
+import {Icon} from '@astryxdesign/core/Icon';
+import {IconButton} from '@astryxdesign/core/IconButton';
 import {Cta} from './bag';
 import {bag} from '../orders/bag';
 import {settlePaying} from '../orders/settle';
@@ -149,11 +151,7 @@ function Card({id, ready, eyebrow, ids, children, action}: {id: string; ready: b
     >
       <span className={s.lastCardHead}>
         <Label ink="secondary">{eyebrow}</Label>
-        <button type="button" className={s.lastCardClose} aria-label="Close" onClick={dismiss}>
-          <Type role="subhead" className={s.glyph} aria-hidden>
-            ×
-          </Type>
-        </button>
+        <IconButton variant="ghost" label="Close" icon={<Icon icon="close" />} onClick={dismiss} />
       </span>
       <span className={s.lastCardBody}>
         <Plates ids={ids} />

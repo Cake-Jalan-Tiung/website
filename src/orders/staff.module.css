@@ -17,8 +17,5 @@
 /* Tickets for a later day stand under their day, a wide step below today's. */
 .day { margin-top: var(--cjt-space-lg); }
 
-.days, .foundList { margin: 0; padding: 0; list-style: none; }
-.dayRow { display: flex; align-items: center; justify-content: space-between; gap: var(--cjt-space-sm); border-bottom: 1px solid var(--cjt-color-rule); }
-.found { display: flex; flex-direction: column; gap: calc(var(--cjt-space-xs) / 2); padding-block: var(--cjt-space-sm); border-top: 1px solid var(--cjt-color-rule); }
 .find { display: flex; align-items: flex-end; gap: var(--cjt-space-sm); max-width: var(--cjt-measure); }
 .find > :first-child { flex: 1 1 auto; min-width: 0; }

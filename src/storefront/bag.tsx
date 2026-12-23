@@ -3,6 +3,7 @@
 // They are plain buttons on the storefront's own metrics: every touch target is 44px or more.
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
+import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
 import {bag, countOf, useBag, useBagQuantity, useBagReady} from '../orders/bag';
 import {useAvailability} from '../orders/availability-store';
 import {MAX_QUANTITY, formatRM, orderableDish, type CartLine} from '../orders/model';
@@ -206,9 +207,9 @@ export function BagStatus({store}: {store: Storefront}) {
     if (changed) setSaid(count > 0 ? `${counted(count, 'item', 'items')} in your bag, ${total}` : 'Your bag is empty');
   }, [changed, count, total]);
   return (
-    <p role="status" className={s.srOnly}>
+    <VisuallyHidden as="p" role="status">
       {said}
-    </p>
+    </VisuallyHidden>
   );
 }
 

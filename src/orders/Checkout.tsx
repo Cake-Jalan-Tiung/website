@@ -3,7 +3,11 @@
 // bag as it stands. A returning customer's details and way to pay are remembered.
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {Banner} from '@astryxdesign/core/Banner';
+import {Button} from '@astryxdesign/core/Button';
 import {Link} from '@astryxdesign/core/Link';
+import {RadioList, RadioListItem} from '@astryxdesign/core/RadioList';
+import {SegmentedControl, SegmentedControlItem} from '@astryxdesign/core/SegmentedControl';
+import {Skeleton} from '@astryxdesign/core/Skeleton';
 import {TextArea} from '@astryxdesign/core/TextArea';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {VisuallyHidden} from '@astryxdesign/core/VisuallyHidden';
@@ -86,29 +90,15 @@ function paymentChoices(methods: readonly PaymentMethod[]) {
   });
 }
 
-type Choice = {value: string; label: string; note?: string};
-
-/** A group of choices drawn as chips or rows: native radios, so the keyboard and screen readers get a real group. */
-function Choices({legend, name, options, value, onChange, look}: {
-  legend: string;
-  name: string;
-  options: readonly Choice[];
-  value: string | undefined;
-  onChange: (value: string) => void;
-  look: 'chips' | 'rows';
-}) {
+/** Stands where an answer from the server will be, at the size of one control, so the form does not jump when it comes. */
+function Loading({label, rows = 1}: {label: string; rows?: number}) {
   return (
-    <fieldset className={look === 'rows' ? s.rows : s.chips}>
-      <VisuallyHidden as="legend">{legend}</VisuallyHidden>
-      {options.map((option) => (
-        <label key={option.value} className={look === 'rows' ? s.choiceRow : s.chip}>
-          <input type="radio" name={name} value={option.value} checked={option.value === value} onChange={() => onChange(option.value)} />
-          {look === 'rows' ? <span className={s.tick} aria-hidden /> : null}
-          <Type role="body">{option.label}</Type>
-          {option.note ? <Type role="caption" ink="secondary">{option.note}</Type> : null}
-        </label>
+    <Stack gap="xs">
+      <VisuallyHidden>{label}</VisuallyHidden>
+      {Array.from({length: rows}, (_, index) => (
+        <Skeleton key={index} index={index} height="var(--store-cta-h, 56px)" radius={3} />
       ))}
-    </fieldset>
+    </Stack>
   );
 }
 
@@ -437,14 +427,10 @@ export function Checkout() {
         <form className={s.form} onSubmit={(event) => { event.preventDefault(); void pay(); }} noValidate>
           <Step n={1} id="when" title={offer ? 'Pick-up or delivery' : 'Pick-up'}>
             {offer && !offer.paused ? (
-              <Choices
-                legend="How you get it"
-                name="fulfilment"
-                look="chips"
-                options={[{value: 'pickup', label: 'Pick-up'}, {value: 'delivery', label: 'Delivery'}]}
-                value={delivering ? 'delivery' : 'pickup'}
-                onChange={chooseFulfilment}
-              />
+              <SegmentedControl label="How you get it" layout="fill" value={delivering ? 'delivery' : 'pickup'} onChange={chooseFulfilment}>
+                <SegmentedControlItem value="pickup" label="Pick-up" />
+                <SegmentedControlItem value="delivery" label="Delivery" />
+              </SegmentedControl>
             ) : null}
             {offer?.paused ? <Type role="body" ink="secondary">Delivery is paused for now. Pick-up is open.</Type> : null}
             {delivering && offer ? (
@@ -452,7 +438,7 @@ export function Checkout() {
                 <Field as="span" colour="cream-100" outlined={false} className={d.chosen}>
                   <span className={s.stepHead}>
                     <Type role="body" className={s.stepTitle}>{dropOff.unit}</Type>
-                    <button type="button" className={s.textButton} onClick={() => setEditingAddress(true)}><Label ink="blue">Change</Label></button>
+                    <Button variant="ghost" label="Change" onClick={() => setEditingAddress(true)} />
                   </span>
                   <Type role="body" ink="secondary">{dropOff.address}</Type>
                   {dropOff.note ? <Type role="caption" ink="secondary">For the rider: {dropOff.note}</Type> : null}
@@ -460,7 +446,7 @@ export function Checkout() {
                     {quote.kind === 'quoted' ? `${formatDistance(quote.distanceM)} from the shop · Delivery ${formatRM(quote.feeSen)}` : quote.kind === 'quoting' ? 'Pricing delivery…' : ''}
                   </Type>
                   {quote.kind === 'refused' ? <Banner status="warning" title={quote.message} /> : null}
-                  {quote.kind === 'refused' && quote.canRetry ? <button type="button" className={s.textButton} onClick={() => price(dropOff)}><Label ink="blue">Try again</Label></button> : null}
+                  {quote.kind === 'refused' && quote.canRetry ? <Button variant="secondary" label="Try again" onClick={() => price(dropOff)} /> : null}
                 </Field>
               ) : (
                 <DeliveryAddress offer={offer} initial={toDraft(dropOff)} onConfirm={confirmAddress} />
@@ -474,19 +460,16 @@ export function Checkout() {
             {delivering && limits ? (
               <Type role="body" ink="secondary">{`${list(limits.categories)} ${limits.categories.length === 1 ? 'is' : 'are'} served ${formatSpan(limits.span)}, so times stay inside those hours.`}</Type>
             ) : null}
-            {options === null && !loadError ? <Type role="body">Finding times…</Type> : null}
+            {options === null && !loadError ? <Loading label="Finding times…" /> : null}
             {options && slots.length === 0 ? (
               <Banner status="warning" title={delivering ? 'No delivery times left' : 'No pick-up times left'} description="Nothing in this bag can be ready before closing in the next few days. Try removing items with limited hours, or come back tomorrow." />
             ) : null}
             {days.length > 1 ? (
-              <Choices
-                legend="Day"
-                name="day"
-                look="chips"
-                options={days.map(([date, day]) => ({value: date, label: day}))}
-                value={activeSlot?.date}
-                onChange={(date) => setSlot(slots.find((option) => option.date === date)?.at ?? null)}
-              />
+              <SegmentedControl label="Day" layout="fill" value={activeSlot?.date ?? ''} onChange={(date) => setSlot(slots.find((option) => option.date === date)?.at ?? null)}>
+                {days.map(([date, day]) => (
+                  <SegmentedControlItem key={date} value={date} label={day} />
+                ))}
+              </SegmentedControl>
             ) : null}
             {times.length > 0 ? (
               <label className={s.select}>
@@ -510,7 +493,7 @@ export function Checkout() {
             n={2}
             id="who"
             title="Your details"
-            aside={!editing ? <button type="button" className={s.textButton} onClick={() => setEditing(true)}><Label ink="blue">Edit</Label></button> : null}
+            aside={!editing ? <Button variant="ghost" label="Edit" onClick={() => setEditing(true)} /> : null}
           >
             {editing ? (
               <Stack gap="md">
@@ -528,8 +511,14 @@ export function Checkout() {
           </Step>
 
           <Step n={3} id="how" title="Payment">
-            {options === null && !loadError ? <Type role="body">Loading ways to pay…</Type> : null}
-            <Choices legend="Way to pay" name="method" look="rows" options={choices} value={activeMethod} onChange={choose} />
+            {options === null && !loadError ? <Loading label="Loading ways to pay…" rows={2} /> : null}
+            {choices.length > 0 ? (
+              <RadioList label="Way to pay" isLabelHidden htmlName="method" value={activeMethod ?? ''} onChange={choose} width="100%">
+                {choices.map((choice) => (
+                  <RadioListItem key={choice.value} value={choice.value} label={choice.label} />
+                ))}
+              </RadioList>
+            ) : null}
             <Type role="caption" ink="secondary">You pay on our payment partner’s secure page, then come back here to follow your order.</Type>
           </Step>
 
